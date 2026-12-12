@@ -23,7 +23,10 @@ export async function GET(request: Request) {
   const url = `${TMDB_BASE}${path.startsWith('/') ? path : `/${path}`}?${tmdbParams.toString()}`;
 
   try {
-    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    const res = await fetch(url, {
+      headers: { 'Accept': 'application/json' },
+      signal: AbortSignal.timeout(4000),
+    });
     if (!res.ok) {
         return NextResponse.json({ error: `TMDB Error: ${res.status}` }, { status: res.status });
     }

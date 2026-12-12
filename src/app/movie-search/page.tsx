@@ -144,14 +144,22 @@ function MovieCard({ item, onClick, index = 0 }: { item: OMDBSearchResult; onCli
   };
 
   return (
-    <motion.button 
+    <motion.div
+      role="button"
+      tabIndex={0}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.05 }}
       whileHover={{ y: -5 }}
       whileTap={{ scale: 0.98 }}
-      onClick={onClick} 
-      className="flex flex-col text-left group relative"
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      className="flex flex-col text-left group relative cursor-pointer"
     >
       <div className="w-full aspect-[2/3] bg-[var(--bg-elevated)] rounded-[14px] overflow-hidden relative shadow-lg shadow-black/20 border border-white/5 transition-all duration-500 group-hover:shadow-[var(--accent)]/20 group-hover:shadow-2xl group-hover:border-white/10">
         {item.Poster && item.Poster !== 'N/A' ? (
@@ -169,6 +177,7 @@ function MovieCard({ item, onClick, index = 0 }: { item: OMDBSearchResult; onCli
 
         {/* Favorite Bookmark Button */}
         <button
+          type="button"
           onClick={handleToggleFav}
           aria-label={fav ? "Remove from favorites" : "Add to favorites"}
           className={`absolute top-2.5 right-2.5 z-20 p-2 rounded-full backdrop-blur-md transition-all duration-200 cursor-pointer ${
@@ -198,7 +207,7 @@ function MovieCard({ item, onClick, index = 0 }: { item: OMDBSearchResult; onCli
           {item.Title}
         </h3>
       </div>
-    </motion.button>
+    </motion.div>
   );
 }
 

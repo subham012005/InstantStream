@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Sparkles, Heart, X, AlertCircle, Download, Search, Film, Smartphone, Tv } from "lucide-react";
 import Image from "next/image";
-import { useEffect } from "react";
 
 export default function QuickAccessButtons() {
   const [showModal, setShowModal] = useState(false);
@@ -215,8 +215,8 @@ export default function QuickAccessButtons() {
       )}
 
       {/* Android App Release Modal */}
-      {showFeatureIntro && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
+      {showFeatureIntro && typeof document !== "undefined" && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
           <div className="relative w-full max-w-lg bg-[var(--bg-surface)] border border-red-500/30 rounded-2xl shadow-[0_0_50px_rgba(230,59,46,0.15)] p-8 text-center overflow-hidden">
             {/* Background effects */}
             <div className="absolute -top-20 -right-20 w-60 h-60 bg-red-500/10 blur-[60px] rounded-full pointer-events-none" />
@@ -276,7 +276,8 @@ export default function QuickAccessButtons() {
               <span>Download APK File</span>
             </a>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

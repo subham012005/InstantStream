@@ -9,6 +9,7 @@ import { LandingPageStats } from "@/components/LandingPageStats";
 import QuickAccessButtons from "@/components/QuickAccessButtons";
 import AndroidAppBanner from "@/components/AndroidAppBanner";
 import ContinueWatching from "@/components/ContinueWatching";
+import TrendingCarousels from "@/components/TrendingCarousels";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ export default function Home() {
       <main className="relative bg-[var(--bg-base)] min-h-screen">
 
         {/* SECTION 1: HERO */}
-        <section className="relative min-h-[100vh] flex flex-col items-center justify-center pt-20 pb-12 px-4 md:px-8">
+        <section className="relative min-h-[76vh] flex flex-col items-center justify-center pt-24 pb-8 px-4 md:px-8">
           {/* Subtle Radial Gradient */}
           <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
             <div className="w-[600px] h-[600px] rounded-full bg-[rgba(230,59,46,0.06)] blur-[80px]" />
@@ -90,16 +91,15 @@ export default function Home() {
             <QuickAccessButtons />
 
           </div>
-
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce opacity-50">
-            <span className="text-[var(--text-muted)]">▼</span>
-          </div>
         </section>
 
         {/* SECTION: CONTINUE WATCHING (Renders when user has active playback history) */}
-        <div className="max-w-[1200px] mx-auto px-4 md:px-8 pt-4">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-8 pt-2">
           <ContinueWatching />
         </div>
+
+        {/* SECTION: TRENDING MOVIES & TV SHOWS */}
+        <TrendingCarousels />
 
         {/* MOBILE APP RELEASE BANNER */}
         <AndroidAppBanner />

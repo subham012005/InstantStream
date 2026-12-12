@@ -25,6 +25,8 @@ import {
   RotateCw,
   Bookmark,
   BookmarkCheck,
+  Moon,
+  Sun,
 } from "lucide-react";
 import type { LandingPageData } from "@/app/landingPagesData";
 import { useSearchParams } from "next/navigation";
@@ -228,7 +230,7 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
   const [isInitialLoading, setIsInitialLoading] = useState(!!initialId);
 
   const getPreferredThirdPartyServer = () => {
-    if (typeof window === "undefined") return "server1";
+    if (typeof window === "undefined") return "server2";
     const saved = localStorage.getItem("fluxplays_preferred_server");
     if (
       saved &&
@@ -237,7 +239,7 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
     ) {
       return saved;
     }
-    return "server1";
+    return adminConfigRef.current?.disabledServers?.["server2"] ? "server1" : "server2";
   };
 
   const [imdbId, setImdbId] = useState("");
@@ -265,6 +267,7 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
   );
   const [episodeCount, setEpisodeCount] = useState<number>(0);
   const [isFav, setIsFav] = useState<boolean>(false);
+  const [cinemaMode, setCinemaMode] = useState<boolean>(false);
 
   useEffect(() => {
     if (streamData?.imdbId) {
@@ -375,20 +378,51 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
         const wdUrl = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparqlQuery)}`;
         const tmdbFindUrl = `/api/tmdb-proxy?path=/find/${id}&external_source=imdb_id`;
 
-        const [wdResult, tmdbResult, omdbResult] = await Promise.allSettled([
-          fetch(wdUrl, { headers: { Accept: "application/sparql-results+json" } }).then(r => r.json()),
-          fetch(tmdbFindUrl).then(r => r.json()),
-          fetch(`/api/omdb?id=${id}`).then(r => (r.ok ? r.json() : null)),
+        const fetchWithTimeout = (url: string, init: RequestInit = {}, ms = 3500) => {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), ms);
+          return fetch(url, { ...init, signal: controller.signal }).finally(() => clearTimeout(timer));
+        };
+
+        const wdPromise = fetchWithTimeout(wdUrl, { headers: { Accept: "application/sparql-results+json" } }, 3500)
+          .then((r) => (r.ok ? r.json() : Promise.reject()))
+          .then((d) => {
+            const val = d?.results?.bindings?.[0]?.tmdbId?.value;
+            return val ? String(val) : Promise.reject();
+          });
+
+        const tmdbPromise = fetchWithTimeout(tmdbFindUrl, {}, 3500)
+          .then((r) => (r.ok ? r.json() : Promise.reject()))
+          .then((d) => {
+            const val = d?.movie_results?.[0]?.id || d?.tv_results?.[0]?.id;
+            return val ? String(val) : Promise.reject();
+          });
+
+        const omdbPromise = fetchWithTimeout(`/api/omdb?id=${id}`, {}, 4000)
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+
+        const fastestTmdbPromise = Promise.any([tmdbPromise, wdPromise]).catch(() => null);
+
+        // Wait for OMDb (fast metadata) and the fastest TMDB resolver, but don't block on a hanging provider
+        const [omdbRes, fastTmdb] = await Promise.all([
+          omdbPromise,
+          Promise.race([
+            fastestTmdbPromise,
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), 1200)),
+          ]),
         ]);
 
-        if (tmdbResult.status === "fulfilled" && tmdbResult.value) {
-          resolvedTmdbId = tmdbResult.value.movie_results?.[0]?.id || tmdbResult.value.tv_results?.[0]?.id || null;
-        }
-        if (!resolvedTmdbId && wdResult.status === "fulfilled") {
-          resolvedTmdbId = wdResult.value?.results?.bindings?.[0]?.tmdbId?.value || null;
-        }
-        if (omdbResult.status === "fulfilled" && omdbResult.value?.Response !== "False") {
-          omdbData = omdbResult.value;
+        omdbData = omdbRes && omdbRes.Response !== "False" ? omdbRes : null;
+        resolvedTmdbId = fastTmdb;
+
+        // If neither TMDB nor Wikidata finished within 1.2s, keep listening in background so Server 2/4 still activate
+        if (!resolvedTmdbId) {
+          fastestTmdbPromise.then((lateTmdb) => {
+            if (lateTmdb) {
+              setTmdbId(lateTmdb);
+            }
+          });
         }
       } else {
         resolvedTmdbId = id;
@@ -1674,6 +1708,13 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
             className="min-h-screen bg-[#000000] text-white transition-colors duration-300"
           >
             <div className="w-full relative z-10 pt-[40px] pb-24 font-sans bg-[#000000]">
+              {cinemaMode && (
+                <div
+                  onClick={() => setCinemaMode(false)}
+                  className="fixed inset-0 z-[55] bg-black/90 backdrop-blur-sm cursor-pointer"
+                  title="Click anywhere to turn lights back on"
+                />
+              )}
               <div className="max-w-[1500px] mx-auto px-4 md:px-8 mb-6">
                 <Link
                   href="#"
@@ -1690,7 +1731,7 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
 
               <div className="max-w-[1500px] mx-auto px-4 md:px-8 w-full flex flex-col gap-6">
                 {/* 1. The Video Player (Billboard Style) */}
-                <div className="w-full relative bg-black shadow-2xl">
+                <div className={`w-full relative bg-black shadow-2xl ${cinemaMode ? "z-[60]" : ""}`}>
                   <div
                     ref={playerRef}
                     className="relative z-10 w-full aspect-video bg-black overflow-hidden rounded-[8px] border border-[#333333] shadow-2xl group/player transition-colors duration-300"
@@ -2236,7 +2277,6 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                         src={externalPlayerUrl}
                         title="IMDb Movie Player"
                         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                        allowFullScreen
                         {...(selectedServerId === "server1" ? { sandbox: "allow-scripts allow-same-origin allow-forms allow-presentation" } : {})}
                         referrerPolicy="strict-origin-when-cross-origin"
                       />
@@ -2257,15 +2297,29 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                       <span className="text-sm font-semibold text-[#808080]">
                         Select Server
                       </span>
-                      {streamData.movie?.type === "series" && episodeCount > 0 && selectedEpisode < episodeCount && (
+                      <div className="flex items-center gap-2">
                         <button
-                          onClick={() => setSelectedEpisode((prev) => prev + 1)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-[#2f2f2f] hover:bg-[#e50914] text-white text-xs font-bold transition-colors cursor-pointer"
+                          type="button"
+                          onClick={() => setCinemaMode((prev) => !prev)}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-xs font-bold transition-colors cursor-pointer ${
+                            cinemaMode
+                              ? "bg-[#f5c518] text-black"
+                              : "bg-[#2f2f2f] hover:bg-[#404040] text-white/90"
+                          }`}
                         >
-                          <span>Next Episode (E{selectedEpisode + 1})</span>
-                          <ChevronRight className="w-3.5 h-3.5" />
+                          {cinemaMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                          <span>{cinemaMode ? "Lights On" : "Lights Off"}</span>
                         </button>
-                      )}
+                        {streamData.movie?.type === "series" && episodeCount > 0 && selectedEpisode < episodeCount && (
+                          <button
+                            onClick={() => setSelectedEpisode((prev) => prev + 1)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-[#2f2f2f] hover:bg-[#e50914] text-white text-xs font-bold transition-colors cursor-pointer"
+                          >
+                            <span>Next Episode (E{selectedEpisode + 1})</span>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {!HIDE_NATIVE_SERVERS && NATIVE_SERVER_OPTIONS.filter(

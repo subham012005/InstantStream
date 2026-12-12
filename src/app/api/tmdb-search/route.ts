@@ -13,7 +13,10 @@ export async function GET(request: Request) {
 
   try {
     const url = `${TMDB_BASE}/search/multi?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&page=1`;
-    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    const res = await fetch(url, {
+      headers: { 'Accept': 'application/json' },
+      signal: AbortSignal.timeout(3500),
+    });
     if (!res.ok) throw new Error('TMDB request failed');
     const data = await res.json();
     

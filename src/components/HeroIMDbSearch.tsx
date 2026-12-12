@@ -21,6 +21,7 @@ export default function HeroIMDbSearch() {
   const [results, setResults] = useState<LiveSearchItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [searchError, setSearchError] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -43,6 +44,7 @@ export default function HeroIMDbSearch() {
       setResults([]);
       setLoading(false);
       setHasSearched(false);
+      setSearchError(false);
       setDropdownOpen(false);
       return;
     }
@@ -50,13 +52,37 @@ export default function HeroIMDbSearch() {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);
+      setSearchError(false);
       try {
-        const res = await fetch(`/api/tmdb-search?q=${encodeURIComponent(trimmed)}`, {
-          signal: controller.signal,
-        });
-        const data = await res.json();
+        let data: any = null;
+        let ok = false;
+
+        try {
+          const res = await fetch(`/api/tmdb-search?q=${encodeURIComponent(trimmed)}`, {
+            signal: controller.signal,
+          });
+          if (res.ok) {
+            data = await res.json();
+            ok = data?.Response === "True" && Array.isArray(data.Search);
+          }
+        } catch (err: any) {
+          if (err?.name === "AbortError") throw err;
+        }
+
+        if (!ok) {
+          const fallbackRes = await fetch(`/api/imdb-search?q=${encodeURIComponent(trimmed)}`, {
+            signal: controller.signal,
+          });
+          if (fallbackRes.ok) {
+            data = await fallbackRes.json();
+            ok = data?.Response === "True" && Array.isArray(data.Search);
+          } else {
+            setSearchError(true);
+          }
+        }
+
         setHasSearched(true);
-        if (data?.Response === "True" && Array.isArray(data.Search)) {
+        if (ok) {
           setResults(data.Search.slice(0, 6));
           setDropdownOpen(true);
         } else {
@@ -66,6 +92,9 @@ export default function HeroIMDbSearch() {
       } catch (err: any) {
         if (err?.name !== "AbortError") {
           setResults([]);
+          setSearchError(true);
+          setHasSearched(true);
+          setDropdownOpen(true);
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -267,7 +296,9 @@ export default function HeroIMDbSearch() {
                 </div>
               ) : (
                 <div className="px-4 py-3.5 text-sm text-[var(--text-muted)] text-center">
-                  No instant matches for &ldquo;{query.trim()}&rdquo;
+                  {searchError
+                    ? "Live suggestions unavailable — press Enter to search"
+                    : `No instant matches for "${query.trim()}"`}
                 </div>
               )}
               <button

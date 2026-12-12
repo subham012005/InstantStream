@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PlaySquare, Film, RefreshCw, Search, MonitorPlay, Cloud, Send, Type, Menu, X, Bookmark, HardDrive } from 'lucide-react';
+import { PlaySquare, Film, RefreshCw, Search, MonitorPlay, Cloud, Send, Type, Menu, X, Bookmark, HardDrive, Play, Loader2 } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import dynamic from 'next/dynamic';
 
@@ -46,7 +46,13 @@ export function Navbar() {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [quickQuery, setQuickQuery] = useState('');
+  const [quickResults, setQuickResults] = useState<any[]>([]);
+  const [quickLoading, setQuickLoading] = useState(false);
+  const quickInputRef = useRef<HTMLInputElement>(null);
   const pathname = usePathname();
+  const router = useRouter();
   const lastScrollY = useRef(0);
 
   useEffect(() => {
@@ -73,7 +79,85 @@ export function Navbar() {
   // Close mobile menu when pathname changes
   useEffect(() => {
     setMobileMenuOpen(false);
+    setIsSearchOpen(false);
   }, [pathname]);
+
+  // Global "/" and Cmd/Ctrl+K shortcut for Quick Search
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.isContentEditable;
+
+      if ((e.key === '/' && !isTyping) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+        e.preventDefault();
+        setIsSearchOpen(true);
+      } else if (e.key === 'Escape') {
+        setIsSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (isSearchOpen) {
+      setTimeout(() => quickInputRef.current?.focus(), 50);
+    } else {
+      setQuickQuery('');
+      setQuickResults([]);
+    }
+  }, [isSearchOpen]);
+
+  useEffect(() => {
+    const trimmed = quickQuery.trim();
+    if (!isSearchOpen || trimmed.length < 2) {
+      setQuickResults([]);
+      setQuickLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setQuickLoading(true);
+      try {
+        let data: any = null;
+        let ok = false;
+        try {
+          const res = await fetch(`/api/tmdb-search?q=${encodeURIComponent(trimmed)}`, {
+            signal: controller.signal,
+          });
+          if (res.ok) {
+            data = await res.json();
+            ok = data?.Response === 'True' && Array.isArray(data.Search);
+          }
+        } catch (err: any) {
+          if (err?.name === 'AbortError') throw err;
+        }
+        if (!ok) {
+          const fallbackRes = await fetch(`/api/imdb-search?q=${encodeURIComponent(trimmed)}`, {
+            signal: controller.signal,
+          });
+          if (fallbackRes.ok) {
+            data = await fallbackRes.json();
+            ok = data?.Response === 'True' && Array.isArray(data.Search);
+          }
+        }
+        setQuickResults(ok ? data.Search.slice(0, 6) : []);
+      } catch {
+        // ignore abort
+      } finally {
+        if (!controller.signal.aborted) setQuickLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [quickQuery, isSearchOpen]);
 
   return (
     <>
@@ -188,6 +272,17 @@ export function Navbar() {
           {/* Right Actions */}
           <div className="hidden md:flex items-center gap-3">
             <button
+              onClick={() => setIsSearchOpen(true)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/60 hover:border-[var(--accent)]/60 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+              title="Quick Search (/)"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span>Search</span>
+              <kbd className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-muted)]">
+                /
+              </kbd>
+            </button>
+            <button
               onClick={() => setIsFavoritesOpen(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg-elevated)]/60 hover:border-[#f5c518]/60 text-xs font-semibold text-[var(--text-secondary)] hover:text-white transition-all cursor-pointer"
               title="My Favorites"
@@ -206,6 +301,14 @@ export function Navbar() {
 
           {/* Mobile Menu Toggle & Theme */}
           <div className="flex md:hidden items-center gap-2">
+            <button
+              onClick={() => setIsSearchOpen(true)}
+              className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5 transition-colors"
+              title="Search"
+              aria-label="Quick search"
+            >
+              <Search className="w-5 h-5" />
+            </button>
             <button
               onClick={() => setIsFavoritesOpen(true)}
               className="p-2 rounded-lg text-[#f5c518] hover:bg-white/5 transition-colors"
@@ -282,6 +385,103 @@ export function Navbar() {
         <FeedbackModal isOpen={isFeedbackOpen} onClose={() => setIsFeedbackOpen(false)} />
       )}
       <FavoritesModal isOpen={isFavoritesOpen} onClose={() => setIsFavoritesOpen(false)} />
+
+      {/* Global Quick Search Modal (/ or Cmd+K) */}
+      <AnimatePresence>
+        {isSearchOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="fixed inset-0 z-[999] bg-black/75 backdrop-blur-md flex items-start justify-center pt-20 px-4"
+            onClick={() => setIsSearchOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: -12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.98 }}
+              transition={{ duration: 0.15 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xl rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden"
+            >
+              <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[var(--border)]">
+                {quickLoading ? (
+                  <Loader2 className="w-5 h-5 text-[var(--accent)] animate-spin shrink-0" />
+                ) : (
+                  <Search className="w-5 h-5 text-[var(--text-muted)] shrink-0" />
+                )}
+                <input
+                  ref={quickInputRef}
+                  type="text"
+                  value={quickQuery}
+                  onChange={(e) => setQuickQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && quickQuery.trim()) {
+                      setIsSearchOpen(false);
+                      router.push(`/movie-search?q=${encodeURIComponent(quickQuery.trim())}`);
+                    }
+                  }}
+                  placeholder="Search movies or TV shows..."
+                  className="flex-1 bg-transparent border-none outline-none ring-0 text-[15px] text-[var(--text-primary)] placeholder-[var(--text-muted)]"
+                />
+                <button
+                  onClick={() => setIsSearchOpen(false)}
+                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                  aria-label="Close search"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {quickResults.length > 0 && (
+                <div className="divide-y divide-[var(--border-subtle)] max-h-[360px] overflow-y-auto">
+                  {quickResults.map((item) => (
+                    <button
+                      key={item.imdbID}
+                      onClick={() => {
+                        setIsSearchOpen(false);
+                        router.push(`/imdb-movie-stream-player?id=${encodeURIComponent(item.imdbID)}&autoplay=1`);
+                      }}
+                      className="w-full flex items-center gap-3.5 px-4 py-2.5 hover:bg-[var(--bg-elevated)] transition-colors text-left group cursor-pointer"
+                    >
+                      <div className="w-9 h-12 rounded overflow-hidden bg-[var(--bg-elevated)] shrink-0 flex items-center justify-center">
+                        {item.Poster && item.Poster !== 'N/A' ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={item.Poster} alt={item.Title} className="w-full h-full object-cover" />
+                        ) : (
+                          <Film className="w-4 h-4 text-[var(--text-muted)]" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-[family-name:var(--font-sora)] font-semibold text-sm text-[var(--text-primary)] group-hover:text-[var(--accent)] truncate">
+                          {item.Title}
+                        </p>
+                        <p className="text-xs text-[var(--text-muted)]">
+                          {item.Year} • {item.Type === 'series' ? 'TV' : 'Movie'}
+                        </p>
+                      </div>
+                      <Play className="w-4 h-4 text-[var(--accent)] opacity-70 group-hover:opacity-100 shrink-0" />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {quickQuery.trim().length >= 2 && (
+                <button
+                  onClick={() => {
+                    setIsSearchOpen(false);
+                    router.push(`/movie-search?q=${encodeURIComponent(quickQuery.trim())}`);
+                  }}
+                  className="w-full py-2.5 px-4 text-xs font-semibold text-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-elevated)]/60 border-t border-[var(--border-subtle)] cursor-pointer"
+                >
+                  Search full catalog for &ldquo;{quickQuery.trim()}&rdquo; →
+                </button>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
