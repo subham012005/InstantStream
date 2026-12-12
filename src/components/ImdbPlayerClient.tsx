@@ -540,12 +540,17 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
         ? `https://slast430did.com/play/${streamData.imdbId}?s=${selectedSeason}&e=${selectedEpisode}`
         : `https://slast430did.com/play/${streamData.imdbId}`;
     }
-    if (serverId === "server2" && streamData?.imdbId) {
+    if (serverId === "server2" && tmdbId) {
+      nextUrl = isSeries && selectedSeason && selectedEpisode
+        ? `https://vidbolt.xyz/tv/${tmdbId}/${selectedSeason}/${selectedEpisode}?theme=e50914&autoPlay=true`
+        : `https://vidbolt.xyz/movie/${tmdbId}?theme=e50914&autoPlay=true`;
+    }
+    if (serverId === "server3" && streamData?.imdbId) {
       nextUrl = isSeries && selectedSeason && selectedEpisode
         ? `https://vixsrc.to/tv/${streamData.imdbId}/${selectedSeason}/${selectedEpisode}`
         : `https://vixsrc.to/movie/${streamData.imdbId}`;
     }
-    if (serverId === "server3" && tmdbId) {
+    if (serverId === "server4" && tmdbId) {
       nextUrl = isSeries && selectedSeason && selectedEpisode
         ? `https://player.videasy.net/tv/${tmdbId}/${selectedSeason}/${selectedEpisode}`
         : `https://player.videasy.net/movie/${tmdbId}`;
@@ -554,7 +559,7 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
     if (!nextUrl) return;
     setNativeError("");
     setNativeAutoStatus("");
-    setSelectedPlayerUrl(withThirdPartyAutoplay(nextUrl));
+    setSelectedPlayerUrl(serverId === "server2" ? nextUrl : withThirdPartyAutoplay(nextUrl));
     setSelectedServerId(serverId);
     setThirdPartyOpen(false);
   };
@@ -566,7 +571,9 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
         ? "Server 2"
         : selectedServerId === "server3"
           ? "Server 3"
-          : "Third party server contain ads";
+          : selectedServerId === "server4"
+            ? "Server 4"
+            : "Third party server contain ads";
 
   // ----------------------------------------------------
   // Native Player Logic
@@ -894,7 +901,7 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
   }, [isPlaying, streamData?.imdbId, selectedSeason, selectedEpisode]);
 
   useEffect(() => {
-    if (isPlaying && streamData && ["server1", "server2", "server3"].includes(selectedServerId)) {
+    if (isPlaying && streamData && ["server1", "server2", "server3", "server4"].includes(selectedServerId)) {
       playThirdPartyServer(selectedServerId);
     }
   }, [isPlaying, streamData, selectedServerId, selectedSeason, selectedEpisode]);
@@ -2144,7 +2151,7 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                         className="w-full h-full border-0"
                         src={externalPlayerUrl}
                         title="IMDb Movie Player"
-                        allow="autoplay; fullscreen"
+                        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                         allowFullScreen
                         {...(selectedServerId === "server1" ? { sandbox: "allow-scripts allow-same-origin allow-forms allow-presentation" } : {})}
                         referrerPolicy="strict-origin-when-cross-origin"
@@ -2194,7 +2201,7 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                         </button>
                       )}
 
-                      {HIDE_NATIVE_SERVERS && alternatePlayerUrl && !adminConfig?.disabledServers?.["server2"] && (
+                      {HIDE_NATIVE_SERVERS && tmdbId && !adminConfig?.disabledServers?.["server2"] && (
                         <button
                           onClick={() => playThirdPartyServer("server2")}
                           className={`px-4 py-2 rounded-[4px] font-sans text-sm font-bold transition-all ${selectedServerId === "server2" ? "bg-[#e50914] text-white" : "bg-[#2f2f2f] text-[#ffffff] hover:bg-[#404040]"}`}
@@ -2203,7 +2210,7 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                         </button>
                       )}
 
-                      {HIDE_NATIVE_SERVERS && tmdbId && !adminConfig?.disabledServers?.["server3"] && (
+                      {HIDE_NATIVE_SERVERS && alternatePlayerUrl && !adminConfig?.disabledServers?.["server3"] && (
                         <button
                           onClick={() => playThirdPartyServer("server3")}
                           className={`px-4 py-2 rounded-[4px] font-sans text-sm font-bold transition-all ${selectedServerId === "server3" ? "bg-[#e50914] text-white" : "bg-[#2f2f2f] text-[#ffffff] hover:bg-[#404040]"}`}
@@ -2212,12 +2219,21 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                         </button>
                       )}
 
+                      {HIDE_NATIVE_SERVERS && tmdbId && !adminConfig?.disabledServers?.["server4"] && (
+                        <button
+                          onClick={() => playThirdPartyServer("server4")}
+                          className={`px-4 py-2 rounded-[4px] font-sans text-sm font-bold transition-all ${selectedServerId === "server4" ? "bg-[#e50914] text-white" : "bg-[#2f2f2f] text-[#ffffff] hover:bg-[#404040]"}`}
+                        >
+                          Server 4 {selectedServerId === "server4" && "• Active"}
+                        </button>
+                      )}
+
                       {!HIDE_NATIVE_SERVERS && (
                         <div className="relative z-[100]">
                           <button
                             type="button"
                             onClick={() => setThirdPartyOpen((open) => !open)}
-                            className={`inline-flex items-center gap-2 px-4 py-2 rounded-[4px] font-sans text-xs sm:text-sm font-bold transition-all outline-none ${["server1", "server2", "server3"].includes(selectedServerId) ? "bg-[#e50914] text-white" : "bg-[#2f2f2f] text-[#ffffff] hover:bg-[#404040]"}`}
+                            className={`inline-flex items-center gap-2 px-4 py-2 rounded-[4px] font-sans text-xs sm:text-sm font-bold transition-all outline-none ${["server1", "server2", "server3", "server4"].includes(selectedServerId) ? "bg-[#e50914] text-white" : "bg-[#2f2f2f] text-[#ffffff] hover:bg-[#404040]"}`}
                             title="Third party server contain ads"
                           >
                             <span>{thirdPartyServerLabel}</span>
@@ -2245,7 +2261,7 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                                     Server 1
                                   </button>
                                 )}
-                                {alternatePlayerUrl && !adminConfig?.disabledServers?.["server2"] && (
+                                {tmdbId && !adminConfig?.disabledServers?.["server2"] && (
                                   <button
                                     onClick={() =>
                                       playThirdPartyServer("server2")
@@ -2255,7 +2271,7 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                                     Server 2
                                   </button>
                                 )}
-                                {tmdbId && !adminConfig?.disabledServers?.["server3"] && (
+                                {alternatePlayerUrl && !adminConfig?.disabledServers?.["server3"] && (
                                   <button
                                     onClick={() =>
                                       playThirdPartyServer("server3")
@@ -2263,6 +2279,16 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                                     className="block w-full whitespace-nowrap px-4 py-2.5 text-left font-sans text-sm font-bold text-[#a8a8a8] transition hover:bg-[#e50914] hover:text-white"
                                   >
                                     Server 3
+                                  </button>
+                                )}
+                                {tmdbId && !adminConfig?.disabledServers?.["server4"] && (
+                                  <button
+                                    onClick={() =>
+                                      playThirdPartyServer("server4")
+                                    }
+                                    className="block w-full whitespace-nowrap px-4 py-2.5 text-left font-sans text-sm font-bold text-[#a8a8a8] transition hover:bg-[#e50914] hover:text-white"
+                                  >
+                                    Server 4
                                   </button>
                                 )}
                               </motion.div>
