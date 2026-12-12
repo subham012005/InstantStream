@@ -41,9 +41,13 @@ export default function ContinueWatching() {
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
         {history.slice(0, 5).map((item) => {
           const isUrl = item.id.startsWith("http");
+          const episodeParams =
+            item.season && item.episode
+              ? `&s=${item.season}&e=${item.episode}`
+              : "";
           const playHref = isUrl
             ? `/play-direct-video-links`
-            : `/imdb-movie-stream-player?id=${encodeURIComponent(item.id)}`;
+            : `/imdb-movie-stream-player?id=${encodeURIComponent(item.id)}${episodeParams}`;
 
           return (
             <div

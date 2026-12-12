@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import type { LandingPageData } from "@/app/landingPagesData";
 import { useSearchParams } from "next/navigation";
-import { saveWatchProgress } from "@/lib/player/history";
+import { saveWatchProgress, getWatchProgress } from "@/lib/player/history";
 import { isFavorite, toggleFavorite } from "@/lib/player/favorites";
 
 const HIDE_NATIVE_SERVERS = true; // Temporary flag to hide our native servers and show third-party servers as main
@@ -222,8 +222,23 @@ function AnimatedLoaderText({ customPhrases }: { customPhrases?: string[] }) {
 export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
   const searchParams = useSearchParams();
   const initialId = searchParams.get("id");
+  const initialSeasonParam = parseInt(searchParams.get("s") || "", 10);
+  const initialEpisodeParam = parseInt(searchParams.get("e") || "", 10);
   const autoPlayFired = useRef(false);
   const [isInitialLoading, setIsInitialLoading] = useState(!!initialId);
+
+  const getPreferredThirdPartyServer = () => {
+    if (typeof window === "undefined") return "server1";
+    const saved = localStorage.getItem("fluxplays_preferred_server");
+    if (
+      saved &&
+      ["server1", "server2", "server3", "server4"].includes(saved) &&
+      !adminConfigRef.current?.disabledServers?.[saved]
+    ) {
+      return saved;
+    }
+    return "server1";
+  };
 
   const [imdbId, setImdbId] = useState("");
   const [loading, setLoading] = useState(false);
@@ -242,8 +257,12 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
   const [adminConfig, setAdminConfig] = useState<any>(null);
   const adminConfigRef = useRef<any>(null);
 
-  const [selectedSeason, setSelectedSeason] = useState<number>(1);
-  const [selectedEpisode, setSelectedEpisode] = useState<number>(1);
+  const [selectedSeason, setSelectedSeason] = useState<number>(
+    Number.isFinite(initialSeasonParam) && initialSeasonParam > 0 ? initialSeasonParam : 1
+  );
+  const [selectedEpisode, setSelectedEpisode] = useState<number>(
+    Number.isFinite(initialEpisodeParam) && initialEpisodeParam > 0 ? initialEpisodeParam : 1
+  );
   const [episodeCount, setEpisodeCount] = useState<number>(0);
   const [isFav, setIsFav] = useState<boolean>(false);
 
@@ -254,13 +273,22 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
   }, [streamData?.imdbId]);
 
   useEffect(() => {
+    if (HIDE_NATIVE_SERVERS) {
+      setSelectedServerId(getPreferredThirdPartyServer());
+    }
     fetch(`/api/admin/settings?t=${Date.now()}`, { cache: "no-store" })
       .then((res) => res.json())
       .then((data) => {
         setAdminConfig(data);
         adminConfigRef.current = data;
-        if (data && data.defaultServer && selectedServerId === (HIDE_NATIVE_SERVERS ? "server1" : "auto")) {
-          setSelectedServerId(HIDE_NATIVE_SERVERS ? "server1" : data.defaultServer);
+        if (HIDE_NATIVE_SERVERS) {
+          setSelectedServerId((prev) =>
+            data?.disabledServers?.[prev] ? "server1" : prev
+          );
+        } else if (data && data.defaultServer) {
+          setSelectedServerId((prev) =>
+            prev === "auto" ? data.defaultServer : prev
+          );
         }
       })
       .catch(() => {});
@@ -451,7 +479,12 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
       };
 
       setStreamData(streamJson);
-      setSelectedServerId(HIDE_NATIVE_SERVERS ? "server1" : (adminConfigRef.current?.defaultServer || "auto"));
+      const preferred = getPreferredThirdPartyServer();
+      const safePreferred =
+        (preferred === "server2" || preferred === "server4") && !resolvedTmdbId
+          ? "server1"
+          : preferred;
+      setSelectedServerId(HIDE_NATIVE_SERVERS ? safePreferred : (adminConfigRef.current?.defaultServer || "auto"));
       return true;
     } catch {
       setError("Failed to fetch movie details. Please try again.");
@@ -541,9 +574,22 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
         : `https://slast430did.com/play/${streamData.imdbId}`;
     }
     if (serverId === "server2" && tmdbId) {
+      const savedProgress = streamData?.imdbId
+        ? getWatchProgress(
+            streamData.imdbId,
+            isSeries ? selectedSeason : undefined,
+            isSeries ? selectedEpisode : undefined
+          )
+        : null;
+      const startAtParam =
+        savedProgress?.progress &&
+        savedProgress.progress > 10 &&
+        (!savedProgress.duration || savedProgress.progress < savedProgress.duration - 30)
+          ? `&startAt=${Math.floor(savedProgress.progress)}`
+          : "";
       nextUrl = isSeries && selectedSeason && selectedEpisode
-        ? `https://vidbolt.xyz/tv/${tmdbId}/${selectedSeason}/${selectedEpisode}?theme=e50914&autoPlay=true`
-        : `https://vidbolt.xyz/movie/${tmdbId}?theme=e50914&autoPlay=true`;
+        ? `https://vidbolt.xyz/tv/${tmdbId}/${selectedSeason}/${selectedEpisode}?theme=e50914&autoPlay=true${startAtParam}`
+        : `https://vidbolt.xyz/movie/${tmdbId}?theme=e50914&autoPlay=true${startAtParam}`;
     }
     if (serverId === "server3" && streamData?.imdbId) {
       nextUrl = isSeries && selectedSeason && selectedEpisode
@@ -561,6 +607,9 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
     setNativeAutoStatus("");
     setSelectedPlayerUrl(serverId === "server2" ? nextUrl : withThirdPartyAutoplay(nextUrl));
     setSelectedServerId(serverId);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("fluxplays_preferred_server", serverId);
+    }
     setThirdPartyOpen(false);
   };
 
@@ -904,7 +953,42 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
     if (isPlaying && streamData && ["server1", "server2", "server3", "server4"].includes(selectedServerId)) {
       playThirdPartyServer(selectedServerId);
     }
-  }, [isPlaying, streamData, selectedServerId, selectedSeason, selectedEpisode]);
+  }, [isPlaying, streamData, tmdbId, selectedServerId, selectedSeason, selectedEpisode]);
+
+  useEffect(() => {
+    if (!isPlaying || selectedServerId !== "server2" || !streamData?.imdbId) return;
+    let knownDuration = 0;
+    let lastSavedAt = 0;
+
+    const handleVidBoltMessage = (event: MessageEvent) => {
+      if (event.origin !== "https://vidbolt.xyz") return;
+      const msg = event.data;
+      if (!msg || typeof msg !== "object") return;
+
+      if (msg.type === "durationchange" && typeof msg.duration === "number" && msg.duration > 0) {
+        knownDuration = msg.duration;
+      }
+
+      if (msg.type === "timeupdate" && typeof msg.time === "number" && msg.time > 0) {
+        const now = Date.now();
+        if (now - lastSavedAt < 5000) return;
+        lastSavedAt = now;
+        saveWatchProgress({
+          id: streamData.imdbId,
+          title: streamData.movie?.title || streamData.imdbId,
+          poster: streamData.movie?.poster,
+          type: streamData.movie?.type || "movie",
+          season: streamData.movie?.type === "series" ? selectedSeason : undefined,
+          episode: streamData.movie?.type === "series" ? selectedEpisode : undefined,
+          progress: msg.time,
+          duration: knownDuration,
+        });
+      }
+    };
+
+    window.addEventListener("message", handleVidBoltMessage);
+    return () => window.removeEventListener("message", handleVidBoltMessage);
+  }, [isPlaying, selectedServerId, streamData?.imdbId, streamData?.movie?.title, streamData?.movie?.poster, streamData?.movie?.type, selectedSeason, selectedEpisode]);
 
   const normalizeSubtitleTracks = (tracks: any[]): NativeSubtitleTrack[] => {
     return tracks
@@ -1468,7 +1552,7 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
 
                   <button
                     onClick={() => {
-                      setSelectedServerId(HIDE_NATIVE_SERVERS ? "server1" : "auto");
+                      setSelectedServerId(HIDE_NATIVE_SERVERS ? getPreferredThirdPartyServer() : "auto");
                       setIsPlaying(true);
                     }}
                     className="w-full flex items-center justify-center gap-3 bg-[#E50914] text-white px-8 py-4 rounded-2xl font-bold text-lg hover:bg-[#b80710] hover:scale-[1.02] transition-all shadow-[0_0_30px_rgba(229,9,20,0.3)]"
@@ -2168,10 +2252,21 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                   </h3>
 
                   {/* Servers Row */}
-                  <div className="flex flex-col gap-2">
-                    <span className="text-sm font-semibold text-[#808080]">
-                      Select Server
-                    </span>
+                  <div className="flex flex-col gap-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-[#808080]">
+                        Select Server
+                      </span>
+                      {streamData.movie?.type === "series" && episodeCount > 0 && selectedEpisode < episodeCount && (
+                        <button
+                          onClick={() => setSelectedEpisode((prev) => prev + 1)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] bg-[#2f2f2f] hover:bg-[#e50914] text-white text-xs font-bold transition-colors cursor-pointer"
+                        >
+                          <span>Next Episode (E{selectedEpisode + 1})</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                     <div className="flex flex-wrap gap-2">
                       {!HIDE_NATIVE_SERVERS && NATIVE_SERVER_OPTIONS.filter(
                         (s) => adminConfig?.showAdFree !== false,
@@ -2195,36 +2290,36 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                       {HIDE_NATIVE_SERVERS && streamData?.playerUrl && !adminConfig?.disabledServers?.["server1"] && (
                         <button
                           onClick={() => playThirdPartyServer("server1")}
-                          className={`px-4 py-2 rounded-[4px] font-sans text-sm font-bold transition-all ${selectedServerId === "server1" ? "bg-[#e50914] text-white" : "bg-[#2f2f2f] text-[#ffffff] hover:bg-[#404040]"}`}
+                          className={`px-4 py-2 rounded-[4px] font-sans text-sm font-bold transition-all cursor-pointer ${selectedServerId === "server1" ? "bg-[#e50914] text-white" : "bg-[#2f2f2f] text-[#ffffff] hover:bg-[#404040]"}`}
                         >
-                          Server 1 {selectedServerId === "server1" && "• Active"}
+                          Server 1 · Fast {selectedServerId === "server1" && "• Active"}
                         </button>
                       )}
 
                       {HIDE_NATIVE_SERVERS && tmdbId && !adminConfig?.disabledServers?.["server2"] && (
                         <button
                           onClick={() => playThirdPartyServer("server2")}
-                          className={`px-4 py-2 rounded-[4px] font-sans text-sm font-bold transition-all ${selectedServerId === "server2" ? "bg-[#e50914] text-white" : "bg-[#2f2f2f] text-[#ffffff] hover:bg-[#404040]"}`}
+                          className={`px-4 py-2 rounded-[4px] font-sans text-sm font-bold transition-all cursor-pointer ${selectedServerId === "server2" ? "bg-[#e50914] text-white" : "bg-[#2f2f2f] text-[#ffffff] hover:bg-[#404040]"}`}
                         >
-                          Server 2 {selectedServerId === "server2" && "• Active"}
+                          Server 2 · HD / Multi {selectedServerId === "server2" && "• Active"}
                         </button>
                       )}
 
                       {HIDE_NATIVE_SERVERS && alternatePlayerUrl && !adminConfig?.disabledServers?.["server3"] && (
                         <button
                           onClick={() => playThirdPartyServer("server3")}
-                          className={`px-4 py-2 rounded-[4px] font-sans text-sm font-bold transition-all ${selectedServerId === "server3" ? "bg-[#e50914] text-white" : "bg-[#2f2f2f] text-[#ffffff] hover:bg-[#404040]"}`}
+                          className={`px-4 py-2 rounded-[4px] font-sans text-sm font-bold transition-all cursor-pointer ${selectedServerId === "server3" ? "bg-[#e50914] text-white" : "bg-[#2f2f2f] text-[#ffffff] hover:bg-[#404040]"}`}
                         >
-                          Server 3 {selectedServerId === "server3" && "• Active"}
+                          Server 3 · Backup {selectedServerId === "server3" && "• Active"}
                         </button>
                       )}
 
                       {HIDE_NATIVE_SERVERS && tmdbId && !adminConfig?.disabledServers?.["server4"] && (
                         <button
                           onClick={() => playThirdPartyServer("server4")}
-                          className={`px-4 py-2 rounded-[4px] font-sans text-sm font-bold transition-all ${selectedServerId === "server4" ? "bg-[#e50914] text-white" : "bg-[#2f2f2f] text-[#ffffff] hover:bg-[#404040]"}`}
+                          className={`px-4 py-2 rounded-[4px] font-sans text-sm font-bold transition-all cursor-pointer ${selectedServerId === "server4" ? "bg-[#e50914] text-white" : "bg-[#2f2f2f] text-[#ffffff] hover:bg-[#404040]"}`}
                         >
-                          Server 4 {selectedServerId === "server4" && "• Active"}
+                          Server 4 · Mirror {selectedServerId === "server4" && "• Active"}
                         </button>
                       )}
 
@@ -2297,6 +2392,9 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                         </div>
                       )}
                     </div>
+                    <p className="text-xs text-[#808080]">
+                      Buffering or seeing popups? Switch to <span className="text-white/80 font-medium">Server 2</span> (HD &amp; Multi-Audio) or <span className="text-white/80 font-medium">Server 3</span>.
+                    </p>
                   </div>
 
                   {/* Episodes Row */}
