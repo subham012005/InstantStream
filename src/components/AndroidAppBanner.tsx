@@ -47,7 +47,7 @@ export default function AndroidAppBanner() {
             <div className="relative z-10 max-w-[700px] flex-1">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/20 mb-5">
                 <Sparkles className="w-2.5 h-2.5 text-red-400 animate-pulse" />
-                <span className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-red-400 tracking-wider uppercase font-bold">New Mobile Release</span>
+                <span className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-red-400 tracking-wider uppercase font-bold">Updated Mobile Release</span>
               </div>
               
               <h3 className="font-[family-name:var(--font-sora)] font-bold text-[26px] md:text-[34px] text-[var(--text-primary)] leading-tight mb-3">
@@ -61,12 +61,12 @@ export default function AndroidAppBanner() {
               {/* APK App Details / Feature Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-2">
                 {[
+                  "All Netflix Movies & Series – stream full catalog",
+                  "No Sign-in Required – watch instantly with zero account",
+                  "Fast & Ultra-Smooth – optimized native playback",
                   "Zero Ads or Popups – 100% clean streaming",
-                  "Picture-in-Picture (PiP) – watch while multitasking",
-                  "Smart TV Casting – Cast instantly to Chromecast & TVs",
-                  "Universal Player – stream IMDb IDs, MKV, MP4 & M3U8",
-                  "Sleek Expo-powered native performance",
-                  "Lightweight APK size (~20MB)"
+                  "Picture-in-Picture (PiP) & Smart TV Casting",
+                  "Universal Player – IMDb IDs, MKV, MP4 & M3U8"
                 ].map((detail, idx) => (
                   <div key={idx} className="flex items-start gap-2 text-[13px] md:text-[14px] text-[var(--text-secondary)]">
                     <CheckCircle2 className="w-4.5 h-4.5 text-[var(--accent)] shrink-0 mt-0.5" />
@@ -79,7 +79,7 @@ export default function AndroidAppBanner() {
             {/* Right Action (Download Button & Specs) */}
             <div className="relative z-10 shrink-0 flex flex-col items-center gap-3 w-full lg:w-auto">
               <a
-                href="https://expo.dev/artifacts/eas/daxowQ0Bl8asvwZOyQ70OjLU5y0giS9A0n3Z-V_lTq8.apk"
+                href="https://expo.dev/artifacts/eas/V1bU65FPRoT-keNNuX-CVYZJDumSE3_Dj360MDlH24E.apk"
                 download="FluxPlays.apk"
                 className="w-full lg:w-auto flex items-center justify-center gap-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-[14px] px-[32px] py-[18px] text-[16px] font-bold transition-all hover:scale-[1.03] shadow-[0_8px_32px_rgba(230,59,46,0.25)] border border-[rgba(230,59,46,0.2)]"
               >
@@ -87,7 +87,7 @@ export default function AndroidAppBanner() {
                 <span>Download APK File</span>
               </a>
               <span className="text-[11px] font-[family-name:var(--font-jetbrains-mono)] text-[var(--text-muted)]">
-                v1.0.0 (Stable) • Android 8.0+
+                v1.1.0 (Updated) • Android 8.0+
               </span>
             </div>
 

@@ -237,10 +237,10 @@ export default function QuickAccessButtons() {
             </div>
 
             <h3 className="text-2xl font-black text-white mb-2 bg-clip-text text-transparent bg-gradient-to-r from-red-400 to-amber-300">
-              Android App is Live!
+              Android App Updated!
             </h3>
             <p className="text-[12px] font-[family-name:var(--font-jetbrains-mono)] text-amber-400/80 mb-5 uppercase tracking-widest font-bold">
-              v1.0.0 Stable Release
+              v1.1.0 Latest Release • Netflix Movies &amp; Series Added
             </p>
             
             <div className="space-y-4 mb-8 text-left">
@@ -249,8 +249,8 @@ export default function QuickAccessButtons() {
                   <Smartphone className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-white mb-1">Optimized Mobile Player</h4>
-                  <p className="text-white/70 text-sm">Enjoy a fast, lightweight native player built for seamless movie streaming.</p>
+                  <h4 className="font-bold text-white mb-1">All Netflix Movies &amp; Series</h4>
+                  <p className="text-white/70 text-sm">Stream the full movies &amp; series catalog — fast, ultra-smooth, and with zero sign-in required.</p>
                 </div>
               </div>
 
@@ -266,7 +266,7 @@ export default function QuickAccessButtons() {
             </div>
 
             <a
-              href="https://expo.dev/artifacts/eas/daxowQ0Bl8asvwZOyQ70OjLU5y0giS9A0n3Z-V_lTq8.apk"
+              href="https://expo.dev/artifacts/eas/V1bU65FPRoT-keNNuX-CVYZJDumSE3_Dj360MDlH24E.apk"
               download="FluxPlays.apk"
               onClick={closeFeatureIntro}
               className="group relative inline-flex w-full items-center justify-center gap-2.5 px-6 py-4 font-bold text-white transition-all duration-300 bg-gradient-to-r from-red-500 to-amber-600 rounded-xl overflow-hidden hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(230,59,46,0.4)]"
