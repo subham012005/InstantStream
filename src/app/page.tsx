@@ -77,7 +77,7 @@ export default function Home() {
                   Prefer a mobile app?
                 </span>
                 <a
-                  href="https://expo.dev/artifacts/eas/ERDXrDIwhnf9eTWG-Ggyvfz8LSvXZib-Mf1-BLTBCHM.apk"
+                  href="https://expo.dev/artifacts/eas/UhnSlNFkjj9OW06atxVVicaWRiXhl-uccUp1t4Db3cg.apk"
                   download="FluxPlays.apk"
                   className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-[12px] px-[28px] py-[14px] text-[15px] font-bold transition-all hover:scale-[1.02] active:scale-[0.98] shadow-[0_8px_24px_rgba(230,59,46,0.15)] border border-[rgba(230,59,46,0.2)]"
                 >
