@@ -266,7 +266,7 @@ export default function QuickAccessButtons() {
             </div>
 
             <a
-              href="https://expo.dev/artifacts/eas/V1bU65FPRoT-keNNuX-CVYZJDumSE3_Dj360MDlH24E.apk"
+              href="https://expo.dev/artifacts/eas/ERDXrDIwhnf9eTWG-Ggyvfz8LSvXZib-Mf1-BLTBCHM.apk"
               download="FluxPlays.apk"
               onClick={closeFeatureIntro}
               className="group relative inline-flex w-full items-center justify-center gap-2.5 px-6 py-4 font-bold text-white transition-all duration-300 bg-gradient-to-r from-red-500 to-amber-600 rounded-xl overflow-hidden hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(230,59,46,0.4)]"

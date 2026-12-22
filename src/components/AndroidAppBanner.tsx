@@ -79,7 +79,7 @@ export default function AndroidAppBanner() {
             {/* Right Action (Download Button & Specs) */}
             <div className="relative z-10 shrink-0 flex flex-col items-center gap-3 w-full lg:w-auto">
               <a
-                href="https://expo.dev/artifacts/eas/V1bU65FPRoT-keNNuX-CVYZJDumSE3_Dj360MDlH24E.apk"
+                href="https://expo.dev/artifacts/eas/ERDXrDIwhnf9eTWG-Ggyvfz8LSvXZib-Mf1-BLTBCHM.apk"
                 download="FluxPlays.apk"
                 className="w-full lg:w-auto flex items-center justify-center gap-2.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-[14px] px-[32px] py-[18px] text-[16px] font-bold transition-all hover:scale-[1.03] shadow-[0_8px_32px_rgba(230,59,46,0.25)] border border-[rgba(230,59,46,0.2)]"
               >
