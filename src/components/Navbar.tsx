@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { PlaySquare, Film, RefreshCw, Search, MonitorPlay, Cloud, Send, Type, Menu, X, Bookmark, HardDrive, Play, Loader2 } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import dynamic from 'next/dynamic';
+import { searchImdbDirect } from '@/lib/clientImdb';
 
 const FeedbackModal = dynamic(
   () => import("@/components/FeedbackModal").then((m) => ({ default: m.FeedbackModal })),
@@ -123,29 +124,9 @@ export function Navbar() {
     const timer = setTimeout(async () => {
       setQuickLoading(true);
       try {
-        let data: any = null;
-        let ok = false;
-        try {
-          const res = await fetch(`/api/tmdb-search?q=${encodeURIComponent(trimmed)}`, {
-            signal: controller.signal,
-          });
-          if (res.ok) {
-            data = await res.json();
-            ok = data?.Response === 'True' && Array.isArray(data.Search);
-          }
-        } catch (err: any) {
-          if (err?.name === 'AbortError') throw err;
-        }
-        if (!ok) {
-          const fallbackRes = await fetch(`/api/imdb-search?q=${encodeURIComponent(trimmed)}`, {
-            signal: controller.signal,
-          });
-          if (fallbackRes.ok) {
-            data = await fallbackRes.json();
-            ok = data?.Response === 'True' && Array.isArray(data.Search);
-          }
-        }
-        setQuickResults(ok ? data.Search.slice(0, 6) : []);
+        const data = await searchImdbDirect(trimmed, controller.signal);
+        const ok = data?.Response === 'True' && Array.isArray(data.Search);
+        setQuickResults(ok && data.Search ? data.Search.slice(0, 6) : []);
       } catch {
         // ignore abort
       } finally {
@@ -175,7 +156,7 @@ export function Navbar() {
           
           {/* Logo */}
           <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-1 font-[family-name:var(--font-sora)] font-bold text-lg tracking-tight">
+            <Link href="/" prefetch={false} className="flex items-center gap-1 font-[family-name:var(--font-sora)] font-bold text-lg tracking-tight">
               <span className="text-[var(--accent)] text-[10px] mr-0.5">●</span>
               <span className="text-[var(--text-primary)]">Flux</span>
               <span className="text-[var(--accent)]">Plays</span>
@@ -215,7 +196,7 @@ export function Navbar() {
                     <div className="bg-[var(--bg-elevated)] border border-[var(--border)] rounded-xl shadow-[0_8px_32px_rgba(0,0,0,0.3)] p-4 flex gap-4 w-[520px]">
                       <div className="flex-1 flex flex-col gap-1">
                         {toolsLeft.map((tool) => (
-                          <Link key={tool.name} href={tool.href} className="flex items-start gap-3 p-2 rounded-lg hover:bg-[var(--bg-surface)] transition-colors">
+                          <Link key={tool.name} href={tool.href} prefetch={false} className="flex items-start gap-3 p-2 rounded-lg hover:bg-[var(--bg-surface)] transition-colors">
                             <tool.icon className="w-5 h-5 text-[var(--accent)] mt-0.5" />
                             <div>
                               <div className="flex items-center gap-1.5 text-[14px] font-[family-name:var(--font-sora)] font-bold text-[var(--text-primary)]">
@@ -232,7 +213,7 @@ export function Navbar() {
                       <div className="w-px bg-[var(--border)] my-2" />
                       <div className="flex-1 flex flex-col gap-1">
                         {toolsRight.map((tool) => (
-                          <Link key={tool.name} href={tool.href} className="flex items-start gap-3 p-2 rounded-lg hover:bg-[var(--bg-surface)] transition-colors">
+                          <Link key={tool.name} href={tool.href} prefetch={false} className="flex items-start gap-3 p-2 rounded-lg hover:bg-[var(--bg-surface)] transition-colors">
                             <tool.icon className="w-5 h-5 text-[var(--accent)] mt-0.5" />
                             <div>
                               <div className="flex items-center gap-1.5 text-[14px] font-[family-name:var(--font-sora)] font-bold text-[var(--text-primary)]">
@@ -254,6 +235,7 @@ export function Navbar() {
 
             <Link 
               href="/community-sites"
+              prefetch={false}
               className="relative py-2 text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors group"
             >
               <span>Community</span>
@@ -262,6 +244,7 @@ export function Navbar() {
 
             <Link 
               href="/blog"
+              prefetch={false}
               className="relative py-2 text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors group"
             >
               <span>Blog</span>
@@ -293,6 +276,7 @@ export function Navbar() {
             <ThemeToggle />
             <Link 
               href="/movie-search" 
+              prefetch={false}
               className="bg-[var(--accent)] text-white rounded-lg px-4 py-2 text-[13px] font-semibold hover:bg-[var(--accent-hover)] hover:scale-[1.02] transition-all"
             >
               Start Streaming →
@@ -339,6 +323,7 @@ export function Navbar() {
                 <Link 
                   key={link.name} 
                   href={link.href}
+                  prefetch={false}
                   className="flex items-center h-12 text-[16px] font-[family-name:var(--font-dm-sans)] text-[var(--text-primary)] border-b border-[var(--border-subtle)] last:border-0"
                 >
                   {link.name}
@@ -348,7 +333,7 @@ export function Navbar() {
                 <div className="text-[12px] font-[family-name:var(--font-jetbrains-mono)] text-[var(--text-muted)] tracking-wider mb-2">TOOLS</div>
                 <div className="flex flex-col gap-1 pl-2">
                   {[...toolsLeft, ...toolsRight].map(tool => (
-                    <Link key={tool.name} href={tool.href} className="flex items-center gap-2 h-10 text-[14px] text-[var(--text-secondary)]">
+                    <Link key={tool.name} href={tool.href} prefetch={false} className="flex items-center gap-2 h-10 text-[14px] text-[var(--text-secondary)]">
                       <tool.icon className="w-4 h-4" />
                       {tool.name}
                       {(tool as {starred?: boolean}).starred && (
@@ -371,6 +356,7 @@ export function Navbar() {
                 </button>
                 <Link 
                   href="/movie-search" 
+                  prefetch={false}
                   className="flex items-center justify-center w-full bg-[var(--accent)] text-white rounded-lg h-12 text-[15px] font-semibold"
                 >
                   Start Streaming →

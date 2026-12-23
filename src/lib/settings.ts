@@ -134,13 +134,3 @@ export async function testProxiesBackground() {
     (globalThis as any).isTestingProxies = false;
   }
 }
-
-if (!(globalThis as any).proxyIntervalStarted) {
-  (globalThis as any).proxyIntervalStarted = true;
-  setTimeout(() => {
-    testProxiesBackground();
-  }, 1000);
-  setInterval(() => {
-    testProxiesBackground();
-  }, 5 * 60 * 1000);
-}

@@ -65,6 +65,7 @@ export default function Home() {
                 </span>
                 <Link
                   href="/imdb-movie-stream-player"
+                  prefetch={false}
                   className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#f5c518] hover:bg-[#e6b800] text-black rounded-[12px] px-[28px] py-[14px] text-[15px] font-bold transition-all hover:scale-[1.02] active:scale-[0.98] shadow-[0_8px_24px_rgba(245,197,24,0.15)]"
                 >
                   <span>Stream by IMDb ID</span>
@@ -126,6 +127,7 @@ export default function Home() {
             {/* ───── Card 1 — Find a Movie ───── */}
             <Link
               href="/movie-search"
+              prefetch={false}
               className="group relative bg-[var(--bg-surface)] border border-[var(--border)] rounded-[20px] flex flex-col overflow-hidden transition-all duration-500 hover:-translate-y-3 hover:shadow-[0_28px_70px_rgba(168,85,247,0.2)] hover:border-purple-500/50 cursor-pointer"
             >
               {/* Top accent bar */}
@@ -186,6 +188,7 @@ export default function Home() {
             {/* ───── Card 2 — IMDb Player (featured / center) ───── */}
             <Link
               href="/imdb-movie-stream-player"
+              prefetch={false}
               className="group relative bg-[var(--bg-surface)] border border-[rgba(245,197,24,0.25)] rounded-[20px] flex flex-col overflow-hidden transition-all duration-500 hover:-translate-y-3 hover:shadow-[0_28px_70px_rgba(245,197,24,0.18)] hover:border-[rgba(245,197,24,0.6)] cursor-pointer md:scale-[1.04]"
             >
               {/* Top accent bar — always visible for featured card */}
@@ -247,6 +250,7 @@ export default function Home() {
             {/* ───── Card 3 — IMDb → TMDB Converter ───── */}
             <Link
               href="/tools/imdb-tmdb-converter"
+              prefetch={false}
               className="group relative bg-[var(--bg-surface)] border border-[var(--border)] rounded-[20px] flex flex-col overflow-hidden transition-all duration-500 hover:-translate-y-3 hover:shadow-[0_28px_70px_rgba(34,211,238,0.15)] hover:border-cyan-500/40 cursor-pointer"
             >
               {/* Top accent bar */}
@@ -314,7 +318,7 @@ export default function Home() {
         <section className="py-16 px-4 md:px-8 max-w-[1200px] mx-auto border-t border-[var(--border-subtle)]">
           <div className="flex items-center gap-4 mb-8">
             <h2 className="font-[family-name:var(--font-sora)] font-bold text-[20px] text-[var(--text-primary)]">All Free Tools</h2>
-            <Link href="/tools" className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
+            <Link href="/tools" prefetch={false} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
               →
             </Link>
           </div>
@@ -338,6 +342,7 @@ export default function Home() {
               <Link
                 key={tool.name}
                 href={tool.href}
+                prefetch={false}
                 className="shrink-0 w-[240px] md:w-auto bg-[var(--bg-surface)] border border-[var(--border)] rounded-[10px] p-[12px_16px] hover:border-[var(--accent)] transition-colors group flex items-start gap-3"
               >
                 <div className="w-8 h-8 rounded-lg bg-[var(--bg-elevated)] flex items-center justify-center shrink-0">
@@ -363,7 +368,7 @@ export default function Home() {
               { title: 'MP4 vs WEBM: Which Format Streams Better?', readTime: '5 min read', href: '/blog/mp4-vs-webm-streaming', tag: 'Tech' },
               { title: 'How Browser Video Streaming Works', readTime: '6 min read', href: '/blog/how-browser-video-streaming-works', tag: 'Explained' }
             ].map(post => (
-              <Link key={post.title} href={post.href} className="group flex flex-col bg-[var(--bg-surface)] border border-[var(--border)] rounded-[16px] p-6 hover:border-[var(--accent)] transition-all hover:-translate-y-1">
+              <Link key={post.title} href={post.href} prefetch={false} className="group flex flex-col bg-[var(--bg-surface)] border border-[var(--border)] rounded-[16px] p-6 hover:border-[var(--accent)] transition-all hover:-translate-y-1">
                 <span className="self-start px-3 py-1 rounded-full bg-[var(--accent)]/10 text-[var(--accent)] text-[12px] font-bold uppercase tracking-wider mb-4">
                   {post.tag}
                 </span>
@@ -378,7 +383,7 @@ export default function Home() {
             ))}
           </div>
           <div className="text-center">
-            <Link href="/blog" className="text-[var(--text-primary)] font-[family-name:var(--font-dm-sans)] font-semibold hover:text-[var(--accent)] transition-colors">
+            <Link href="/blog" prefetch={false} className="text-[var(--text-primary)] font-[family-name:var(--font-dm-sans)] font-semibold hover:text-[var(--accent)] transition-colors">
               View all articles →
             </Link>
           </div>
@@ -433,6 +438,7 @@ export default function Home() {
                 <Link
                   key={link.name}
                   href={link.href}
+                  prefetch={false}
                   className="px-3.5 py-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] text-[12px] text-[var(--text-secondary)] font-[family-name:var(--font-dm-sans)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] transition-colors"
                 >
                   {link.name}

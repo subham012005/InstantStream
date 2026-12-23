@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import { resolveTmdbFromImdbClient } from "@/lib/clientImdb";
 import {
   Film,
   Play,
@@ -279,20 +280,45 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
     if (HIDE_NATIVE_SERVERS) {
       setSelectedServerId(getPreferredThirdPartyServer());
     }
-    fetch(`/api/admin/settings?t=${Date.now()}`, { cache: "no-store" })
-      .then((res) => res.json())
-      .then((data) => {
-        setAdminConfig(data);
-        adminConfigRef.current = data;
-        if (HIDE_NATIVE_SERVERS) {
-          setSelectedServerId((prev) =>
-            data?.disabledServers?.[prev] ? "server1" : prev
-          );
-        } else if (data && data.defaultServer) {
-          setSelectedServerId((prev) =>
-            prev === "auto" ? data.defaultServer : prev
-          );
+    const applyAdminConfig = (data: any) => {
+      if (!data || data.error) return;
+      setAdminConfig(data);
+      adminConfigRef.current = data;
+      if (HIDE_NATIVE_SERVERS) {
+        setSelectedServerId((prev) =>
+          data?.disabledServers?.[prev] ? "server1" : prev
+        );
+      } else if (data && data.defaultServer) {
+        setSelectedServerId((prev) =>
+          prev === "auto" ? data.defaultServer : prev
+        );
+      }
+    };
+
+    try {
+      const cachedRaw = sessionStorage.getItem("admin_settings_cache");
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached?.ts && Date.now() - cached.ts < 10 * 60 * 1000) {
+          applyAdminConfig(cached.data);
+          getHls().catch(() => {});
+          return;
         }
+      }
+    } catch {}
+
+    fetch("/api/admin/settings")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) {
+          applyAdminConfig(data);
+        }
+        try {
+          sessionStorage.setItem(
+            "admin_settings_cache",
+            JSON.stringify({ ts: Date.now(), data: data || {} }),
+          );
+        } catch {}
       })
       .catch(() => {});
     // Preload HLS.js in the background so first play is instant
@@ -374,39 +400,38 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
 
       if (isImdb) {
         resolvedImdbId = id;
-        const sparqlQuery = `SELECT ?tmdbId WHERE { ?movie wdt:P345 "${id}". { ?movie wdt:P4947 ?tmdbId. } UNION { ?movie wdt:P4983 ?tmdbId. } } LIMIT 1`;
-        const wdUrl = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparqlQuery)}`;
-        const tmdbFindUrl = `/api/tmdb-proxy?path=/find/${id}&external_source=imdb_id`;
 
-        const fetchWithTimeout = (url: string, init: RequestInit = {}, ms = 3500) => {
+        const fetchOmdbCached = async () => {
+          const cacheKey = `omdb_meta_${id}`;
+          try {
+            const cached = sessionStorage.getItem(cacheKey);
+            if (cached) return JSON.parse(cached);
+          } catch {}
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), ms);
-          return fetch(url, { ...init, signal: controller.signal }).finally(() => clearTimeout(timer));
+          const timer = setTimeout(() => controller.abort(), 4000);
+          try {
+            const r = await fetch(`/api/omdb?id=${id}`, { signal: controller.signal });
+            if (!r.ok) return null;
+            const d = await r.json();
+            if (d && d.Response !== "False") {
+              try {
+                sessionStorage.setItem(cacheKey, JSON.stringify(d));
+              } catch {}
+              return d;
+            }
+            return null;
+          } catch {
+            return null;
+          } finally {
+            clearTimeout(timer);
+          }
         };
 
-        const wdPromise = fetchWithTimeout(wdUrl, { headers: { Accept: "application/sparql-results+json" } }, 3500)
-          .then((r) => (r.ok ? r.json() : Promise.reject()))
-          .then((d) => {
-            const val = d?.results?.bindings?.[0]?.tmdbId?.value;
-            return val ? String(val) : Promise.reject();
-          });
+        const fastestTmdbPromise = resolveTmdbFromImdbClient(id);
 
-        const tmdbPromise = fetchWithTimeout(tmdbFindUrl, {}, 3500)
-          .then((r) => (r.ok ? r.json() : Promise.reject()))
-          .then((d) => {
-            const val = d?.movie_results?.[0]?.id || d?.tv_results?.[0]?.id;
-            return val ? String(val) : Promise.reject();
-          });
-
-        const omdbPromise = fetchWithTimeout(`/api/omdb?id=${id}`, {}, 4000)
-          .then((r) => (r.ok ? r.json() : null))
-          .catch(() => null);
-
-        const fastestTmdbPromise = Promise.any([tmdbPromise, wdPromise]).catch(() => null);
-
-        // Wait for OMDb (fast metadata) and the fastest TMDB resolver, but don't block on a hanging provider
+        // Wait for OMDb (fast metadata) and the client-side TMDB resolver
         const [omdbRes, fastTmdb] = await Promise.all([
-          omdbPromise,
+          fetchOmdbCached(),
           Promise.race([
             fastestTmdbPromise,
             new Promise<null>((resolve) => setTimeout(() => resolve(null), 1200)),
@@ -416,7 +441,7 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
         omdbData = omdbRes && omdbRes.Response !== "False" ? omdbRes : null;
         resolvedTmdbId = fastTmdb;
 
-        // If neither TMDB nor Wikidata finished within 1.2s, keep listening in background so Server 2/4 still activate
+        // If client-side TMDB resolution didn't finish within 1.2s, keep listening in background
         if (!resolvedTmdbId) {
           fastestTmdbPromise.then((lateTmdb) => {
             if (lateTmdb) {

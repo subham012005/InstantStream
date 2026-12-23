@@ -38,40 +38,50 @@ interface OMDBMovieDetail {
 const GENRES = ["Trending", "Action", "Comedy", "Drama", "Sci-Fi", "Horror", "Romance", "Thriller"];
 
 const fetchMovieByIdFast = async (id: string): Promise<OMDBSearchResult> => {
-  const fetchOMDB = fetch(`/api/omdb?id=${encodeURIComponent(id)}`)
-    .then(res => {
-      if (!res.ok) throw new Error('OMDB failed');
-      return res.json();
-    })
-    .then(data => {
-      if (data.Response === 'False') throw new Error('OMDB not found');
-      return {
-        Title: data.Title,
-        Year: data.Year,
-        imdbID: data.imdbID,
-        Type: data.Type || 'movie',
-        Poster: data.Poster,
-      } as OMDBSearchResult;
-    });
+  const cacheKey = `imdb_card_${id}`;
+  try {
+    const cached = sessionStorage.getItem(cacheKey);
+    if (cached) return JSON.parse(cached) as OMDBSearchResult;
+  } catch {}
 
-  const fetchTMDB = fetch(`/api/tmdb-proxy?path=/find/${encodeURIComponent(id)}&external_source=imdb_id`)
-    .then(res => {
-      if (!res.ok) throw new Error('TMDB failed');
-      return res.json();
-    })
-    .then(data => {
-      const result = data.movie_results?.[0] || data.tv_results?.[0];
-      if (!result) throw new Error('TMDB not found');
-      return {
-        Title: result.title || result.name,
-        Year: (result.release_date || result.first_air_date || 'N/A').split('-')[0],
-        imdbID: id,
-        Type: data.movie_results?.length > 0 ? 'movie' : 'series',
-        Poster: result.poster_path ? `https://image.tmdb.org/t/p/w500${result.poster_path}` : 'N/A'
-      } as OMDBSearchResult;
-    });
+  try {
+    const imdbRes = await fetch(
+      `https://v3.sg.media-imdb.com/suggestion/x/${encodeURIComponent(id)}.json`
+    );
+    if (imdbRes.ok) {
+      const data = await imdbRes.json();
+      const match = (data?.d || []).find((item: any) => item?.id === id) || data?.d?.[0];
+      if (match?.l) {
+        const result: OMDBSearchResult = {
+          Title: match.l,
+          Year: match.y ? String(match.y) : "N/A",
+          imdbID: id,
+          Type: match.qid === "tvSeries" || match.qid === "tvMiniSeries" ? "series" : "movie",
+          Poster: match.i?.imageUrl || "N/A",
+        };
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify(result));
+        } catch {}
+        return result;
+      }
+    }
+  } catch {}
 
-  return Promise.any([fetchOMDB, fetchTMDB]);
+  const res = await fetch(`/api/omdb?id=${encodeURIComponent(id)}`);
+  if (!res.ok) throw new Error('OMDB failed');
+  const data = await res.json();
+  if (data.Response === 'False') throw new Error('OMDB not found');
+  const fallback: OMDBSearchResult = {
+    Title: data.Title,
+    Year: data.Year,
+    imdbID: data.imdbID,
+    Type: data.Type || 'movie',
+    Poster: data.Poster,
+  };
+  try {
+    sessionStorage.setItem(cacheKey, JSON.stringify(fallback));
+  } catch {}
+  return fallback;
 };
 
 const fetchFullDetailsFast = async (imdbID: string): Promise<OMDBMovieDetail> => {
@@ -278,21 +288,11 @@ function MovieSearchContent() {
         setErrorDetails(null);
 
         try {
-          const fetchTMDB = fetch(`/api/tmdb-search?q=${encodeURIComponent(q)}`)
-            .then(res => res.json())
-            .then(data => {
-              if (data.Response === 'True' && data.Search?.length > 0) return data;
-              throw new Error('TMDB no results');
-            });
-
-          const fetchOMDB = fetch(`/api/omdb?search=${encodeURIComponent(q)}`)
-            .then(res => res.json())
-            .then(data => {
-              if (data.Response === 'True' && data.Search?.length > 0) return data;
-              throw new Error('OMDB no results');
-            });
-
-          const data = await Promise.any([fetchTMDB, fetchOMDB]);
+          const { searchImdbDirect } = await import('@/lib/clientImdb');
+          const data: any = await searchImdbDirect(q);
+          if (data.Response !== 'True' || !data.Search?.length) {
+            throw new Error('No results');
+          }
           // Deduplicate results by imdbID
           const unique = (data.Search || []).filter(
             (item: OMDBSearchResult, idx: number, arr: OMDBSearchResult[]) =>

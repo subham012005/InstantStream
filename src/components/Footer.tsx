@@ -13,7 +13,7 @@ export function Footer() {
           
           {/* Brand Column */}
           <div className="flex flex-col">
-            <Link href="/" className="flex items-center gap-1 font-[family-name:var(--font-sora)] font-bold text-lg tracking-tight mb-4">
+            <Link href="/" prefetch={false} className="flex items-center gap-1 font-[family-name:var(--font-sora)] font-bold text-lg tracking-tight mb-4">
               <span className="text-[var(--accent)] text-[10px] mr-0.5">●</span>
               <span className="text-[var(--text-primary)]">Flux</span>
               <span className="text-[var(--accent)]">Plays</span>
@@ -38,12 +38,12 @@ export function Footer() {
           <div className="flex flex-col">
             <h3 className="text-[11px] font-[family-name:var(--font-jetbrains-mono)] text-[var(--text-muted)] tracking-[0.08em] uppercase mb-4">Players</h3>
             <div className="flex flex-col space-y-3">
-              <Link href="/watch-mp4-online-player" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">MP4 Player</Link>
-              <Link href="/hls-m3u8-stream-player" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">HLS Player</Link>
-              <Link href="/google-drive-video-player" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Drive Player</Link>
-              <Link href="/telegram-video-player" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Telegram Player</Link>
-              <Link href="/terabox-video-player" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">TeraBox Player</Link>
-              <Link href="/subtitle-video-player" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Subtitle Player</Link>
+              <Link href="/watch-mp4-online-player" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">MP4 Player</Link>
+              <Link href="/hls-m3u8-stream-player" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">HLS Player</Link>
+              <Link href="/google-drive-video-player" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Drive Player</Link>
+              <Link href="/telegram-video-player" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Telegram Player</Link>
+              <Link href="/terabox-video-player" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">TeraBox Player</Link>
+              <Link href="/subtitle-video-player" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Subtitle Player</Link>
             </div>
           </div>
 
@@ -51,12 +51,12 @@ export function Footer() {
           <div className="flex flex-col">
             <h3 className="text-[11px] font-[family-name:var(--font-jetbrains-mono)] text-[var(--text-muted)] tracking-[0.08em] uppercase mb-4">Tools</h3>
             <div className="flex flex-col space-y-3">
-              <Link href="/imdb-movie-stream-player" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">IMDb Player</Link>
-              <Link href="/play-direct-video-links" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Paste & Play</Link>
-              <Link href="/tools/imdb-tmdb-converter" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">TMDB Converter</Link>
-              <Link href="/tools/srt-to-vtt-converter" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">SRT ↔ VTT</Link>
-              <Link href="/tools/iptv-playlist-validator" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">IPTV Validator</Link>
-              <Link href="/tools" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">All Tools →</Link>
+              <Link href="/imdb-movie-stream-player" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">IMDb Player</Link>
+              <Link href="/play-direct-video-links" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Paste & Play</Link>
+              <Link href="/tools/imdb-tmdb-converter" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">TMDB Converter</Link>
+              <Link href="/tools/srt-to-vtt-converter" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">SRT ↔ VTT</Link>
+              <Link href="/tools/iptv-playlist-validator" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">IPTV Validator</Link>
+              <Link href="/tools" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">All Tools →</Link>
             </div>
           </div>
 
@@ -64,10 +64,10 @@ export function Footer() {
           <div className="flex flex-col">
             <h3 className="text-[11px] font-[family-name:var(--font-jetbrains-mono)] text-[var(--text-muted)] tracking-[0.08em] uppercase mb-4">Resources</h3>
             <div className="flex flex-col space-y-3">
-              <Link href="/blog" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Blog</Link>
-              <Link href="/guides" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Guides</Link>
-              <Link href="#" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Developer API</Link>
-              <Link href="/community-sites" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Link Directory</Link>
+              <Link href="/blog" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Blog</Link>
+              <Link href="/guides" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Guides</Link>
+              <Link href="#" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Developer API</Link>
+              <Link href="/community-sites" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Link Directory</Link>
             </div>
           </div>
 
@@ -75,10 +75,10 @@ export function Footer() {
           <div className="flex flex-col">
             <h3 className="text-[11px] font-[family-name:var(--font-jetbrains-mono)] text-[var(--text-muted)] tracking-[0.08em] uppercase mb-4">Company</h3>
             <div className="flex flex-col space-y-3">
-              <Link href="/about" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">About</Link>
-              <Link href="/contact" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Contact</Link>
-              <Link href="/newsletter" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Newsletter</Link>
-              <Link href="/branding" className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Press & Assets</Link>
+              <Link href="/about" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">About</Link>
+              <Link href="/contact" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Contact</Link>
+              <Link href="/newsletter" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Newsletter</Link>
+              <Link href="/branding" prefetch={false} className="text-[14px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors leading-[2.2]">Press & Assets</Link>
             </div>
           </div>
 
@@ -90,11 +90,11 @@ export function Footer() {
             © 2026 FluxPlays · All rights reserved
           </div>
           <div className="flex items-center gap-4 text-[13px] font-[family-name:var(--font-dm-sans)] text-[var(--text-muted)]">
-            <Link href="/privacy" className="hover:text-[var(--text-primary)] transition-colors">Privacy</Link>
+            <Link href="/privacy" prefetch={false} className="hover:text-[var(--text-primary)] transition-colors">Privacy</Link>
             <span>·</span>
-            <Link href="/terms" className="hover:text-[var(--text-primary)] transition-colors">Terms</Link>
+            <Link href="/terms" prefetch={false} className="hover:text-[var(--text-primary)] transition-colors">Terms</Link>
             <span>·</span>
-            <Link href="/cookie-notice" className="hover:text-[var(--text-primary)] transition-colors">Cookies</Link>
+            <Link href="/cookie-notice" prefetch={false} className="hover:text-[var(--text-primary)] transition-colors">Cookies</Link>
           </div>
         </div>
 

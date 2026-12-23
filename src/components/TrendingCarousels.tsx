@@ -37,44 +37,40 @@ const CURATED_SERIES = [
 
 async function fetchCarouselItem(imdbId: string, fallbackType: "movie" | "series"): Promise<CarouselItem | null> {
   try {
-    const fetchOmdb = fetch(`/api/omdb?id=${encodeURIComponent(imdbId)}`)
-      .then((r) => {
-        if (!r.ok) throw new Error("OMDB failed");
-        return r.json();
-      })
-      .then((d) => {
-        if (d.Response === "False") throw new Error("Not found");
-        return {
-          id: d.imdbID || imdbId,
-          title: d.Title,
-          year: d.Year || "",
-          poster: d.Poster && d.Poster !== "N/A" ? d.Poster : "",
-          type: (d.Type === "series" ? "series" : "movie") as "movie" | "series",
-          rating: d.imdbRating && d.imdbRating !== "N/A" ? d.imdbRating : undefined,
-        };
-      });
-
-    const fetchTmdb = fetch(`/api/tmdb-proxy?path=/find/${encodeURIComponent(imdbId)}&external_source=imdb_id`)
-      .then((r) => {
-        if (!r.ok) throw new Error("TMDB failed");
-        return r.json();
-      })
-      .then((d) => {
-        const item = d.movie_results?.[0] || d.tv_results?.[0];
-        if (!item) throw new Error("Not found");
-        const isTv = Boolean(d.tv_results?.length);
-        const imgPath = item.backdrop_path || item.poster_path;
+    // 1. Direct IMDb suggestion CDN (0 Vercel CDN requests)
+    const imdbRes = await fetch(
+      `https://v3.sg.media-imdb.com/suggestion/x/${encodeURIComponent(imdbId)}.json`
+    );
+    if (imdbRes.ok) {
+      const data = await imdbRes.json();
+      const match = (data?.d || []).find((item: any) => item?.id === imdbId) || data?.d?.[0];
+      if (match?.l) {
         return {
           id: imdbId,
-          title: item.title || item.name,
-          year: (item.release_date || item.first_air_date || "").split("-")[0] || "",
-          poster: imgPath ? `https://image.tmdb.org/t/p/w500${imgPath}` : "",
-          type: (isTv ? "series" : fallbackType) as "movie" | "series",
-          rating: item.vote_average ? Number(item.vote_average).toFixed(1) : undefined,
+          title: match.l,
+          year: match.y ? String(match.y) : "",
+          poster: match.i?.imageUrl || "",
+          type: match.qid === "tvSeries" || match.qid === "tvMiniSeries" ? "series" : fallbackType,
         };
-      });
+      }
+    }
+  } catch {
+    // fall through to /api/omdb fallback
+  }
 
-    return await Promise.any([fetchOmdb, fetchTmdb]);
+  try {
+    const omdbRes = await fetch(`/api/omdb?id=${encodeURIComponent(imdbId)}`);
+    if (!omdbRes.ok) return null;
+    const d = await omdbRes.json();
+    if (d.Response === "False") return null;
+    return {
+      id: d.imdbID || imdbId,
+      title: d.Title,
+      year: d.Year || "",
+      poster: d.Poster && d.Poster !== "N/A" ? d.Poster : "",
+      type: (d.Type === "series" ? "series" : "movie") as "movie" | "series",
+      rating: d.imdbRating && d.imdbRating !== "N/A" ? d.imdbRating : undefined,
+    };
   } catch {
     return null;
   }
@@ -148,6 +144,7 @@ function CarouselRow({
               <Link
                 key={item.id}
                 href={`/imdb-movie-stream-player?id=${encodeURIComponent(item.id)}&autoplay=1`}
+                prefetch={false}
                 className="group/card shrink-0 w-[145px] sm:w-[175px] md:w-[205px] snap-start flex flex-col"
               >
                 <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border)] group-hover/card:border-[var(--accent)]/70 transition-all duration-300 group-hover/card:-translate-y-1.5 group-hover/card:shadow-[0_14px_34px_rgba(230,59,46,0.22)]">
@@ -211,14 +208,47 @@ export default function TrendingCarousels() {
 
   useEffect(() => {
     let active = true;
+    const CACHE_KEY = "trending_carousels_v1";
+    const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (
+          parsed?.ts &&
+          Date.now() - parsed.ts < CACHE_TTL_MS &&
+          Array.isArray(parsed.movies) &&
+          Array.isArray(parsed.series)
+        ) {
+          setMovies(parsed.movies);
+          setSeries(parsed.series);
+          setLoading(false);
+          return () => {
+            active = false;
+          };
+        }
+      }
+    } catch {}
+
     Promise.all([
       Promise.all(CURATED_MOVIES.map((id) => fetchCarouselItem(id, "movie"))),
       Promise.all(CURATED_SERIES.map((id) => fetchCarouselItem(id, "series"))),
     ]).then(([movieRes, seriesRes]) => {
       if (!active) return;
-      setMovies(movieRes.filter((x): x is CarouselItem => x !== null));
-      setSeries(seriesRes.filter((x): x is CarouselItem => x !== null));
+      const validMovies = movieRes.filter((x): x is CarouselItem => x !== null);
+      const validSeries = seriesRes.filter((x): x is CarouselItem => x !== null);
+      setMovies(validMovies);
+      setSeries(validSeries);
       setLoading(false);
+      if (validMovies.length > 0 || validSeries.length > 0) {
+        try {
+          localStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify({ ts: Date.now(), movies: validMovies, series: validSeries })
+          );
+        } catch {}
+      }
     });
     return () => {
       active = false;

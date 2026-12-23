@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, ArrowRight, Sparkles, X, Film, Play, Loader2 } from "lucide-react";
+import { searchImdbDirect } from "@/lib/clientImdb";
 
 interface LiveSearchItem {
   Title: string;
@@ -54,35 +55,11 @@ export default function HeroIMDbSearch() {
       setLoading(true);
       setSearchError(false);
       try {
-        let data: any = null;
-        let ok = false;
-
-        try {
-          const res = await fetch(`/api/tmdb-search?q=${encodeURIComponent(trimmed)}`, {
-            signal: controller.signal,
-          });
-          if (res.ok) {
-            data = await res.json();
-            ok = data?.Response === "True" && Array.isArray(data.Search);
-          }
-        } catch (err: any) {
-          if (err?.name === "AbortError") throw err;
-        }
-
-        if (!ok) {
-          const fallbackRes = await fetch(`/api/imdb-search?q=${encodeURIComponent(trimmed)}`, {
-            signal: controller.signal,
-          });
-          if (fallbackRes.ok) {
-            data = await fallbackRes.json();
-            ok = data?.Response === "True" && Array.isArray(data.Search);
-          } else {
-            setSearchError(true);
-          }
-        }
+        const data = await searchImdbDirect(trimmed, controller.signal);
+        const ok = data?.Response === "True" && Array.isArray(data.Search);
 
         setHasSearched(true);
-        if (ok) {
+        if (ok && data.Search) {
           setResults(data.Search.slice(0, 6));
           setDropdownOpen(true);
         } else {
