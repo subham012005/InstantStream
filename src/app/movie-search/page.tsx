@@ -350,6 +350,66 @@ function MovieSearchContent() {
         }
       };
       doGenreFetch();
+    } else if (searchParams?.get('type') === 'series' || searchParams?.get('type') === 'movie') {
+      const targetType = searchParams.get('type') === 'series' ? 'series' : 'movie';
+      setQuery('');
+      setActiveGenre(targetType === 'series' ? 'Series' : 'Movies');
+      const doTypeFetch = async () => {
+        setLoadingSearch(true);
+        setErrorSearch(null);
+        setResults([]);
+        setCorrectedQuery(null);
+        setSelectedMovie(null);
+        setErrorDetails(null);
+        try {
+          const discRes = await fetch('/api/discovery');
+          if (discRes.ok) {
+            const disc = await discRes.json();
+            if (!disc?.fallback) {
+              const rawPool = targetType === 'series'
+                ? [
+                    ...(disc.trendingTV || []),
+                    ...((disc.catalogRows || []).filter((r: any) => r.media === 'series').flatMap((r: any) => r.items || [])),
+                  ]
+                : [
+                    ...((disc.platformRows || []).flatMap((r: any) => r.items || [])),
+                    ...((disc.catalogRows || []).filter((r: any) => r.media === 'movie').flatMap((r: any) => r.items || [])),
+                  ];
+              const mapped: OMDBSearchResult[] = rawPool.map((m: any) => ({
+                Title: m.title,
+                Year: m.year || 'N/A',
+                imdbID: String(m.id),
+                Type: m.type === 'series' ? 'series' : 'movie',
+                Poster: m.poster || 'N/A',
+              }));
+              const unique = mapped.filter((item, idx, arr) => idx === arr.findIndex((x) => x.imdbID === item.imdbID));
+              if (unique.length > 0) {
+                setResults(unique.slice(0, 36));
+                return;
+              }
+            }
+          }
+
+          const fallbackIds = targetType === 'series'
+            ? ['tt0903747', 'tt4574334', 'tt0944947', 'tt1190634', 'tt11198330', 'tt3581920', 'tt5753856', 'tt13443470']
+            : DEFAULT_IMDB_IDS;
+          const fetched = await Promise.all(
+            fallbackIds.map(async (id) => {
+              try {
+                return await fetchMovieByIdFast(id);
+              } catch {
+                return null;
+              }
+            })
+          );
+          setResults(fetched.filter(Boolean) as OMDBSearchResult[]);
+        } catch {
+          setErrorSearch('An error occurred loading titles.');
+        } finally {
+          setLoadingSearch(false);
+        }
+      };
+      doTypeFetch();
     } else {
       setQuery('');
       setActiveGenre("Trending");
@@ -357,11 +417,37 @@ function MovieSearchContent() {
     }
   }, [searchParams]);
 
-  // Fetch default popular movies on mount
+  // Fetch default popular movies on mount (from /api/discovery with IMDb fallback)
   useEffect(() => {
     const fetchDefaults = async () => {
       setLoadingDefault(true);
       try {
+        try {
+          const discRes = await fetch('/api/discovery');
+          if (discRes.ok) {
+            const disc = await discRes.json();
+            if (!disc?.fallback) {
+              const rawPool = [
+                ...((disc.platformRows || []).flatMap((r: any) => r.items || [])),
+                ...(disc.trendingTV || []).slice(0, 8),
+                ...((disc.catalogRows || []).slice(0, 3).flatMap((r: any) => r.items || [])),
+              ];
+              const mapped: OMDBSearchResult[] = rawPool.map((m: any) => ({
+                Title: m.title,
+                Year: m.year || 'N/A',
+                imdbID: String(m.id),
+                Type: m.type === 'series' ? 'series' : 'movie',
+                Poster: m.poster || 'N/A',
+              }));
+              const unique = mapped.filter((item, idx, arr) => idx === arr.findIndex((x) => x.imdbID === item.imdbID));
+              if (unique.length > 0) {
+                setDefaultMovies(unique.slice(0, 24));
+                return;
+              }
+            }
+          }
+        } catch {}
+
         let defaultIds = [...DEFAULT_IMDB_IDS];
         try {
           const scrapeRes = await fetch(`/api/imdb-scrape?genre=Trending`);
@@ -410,6 +496,10 @@ function MovieSearchContent() {
   };
 
   const fetchDetails = async (imdbID: string) => {
+    if (!imdbID.startsWith('tt')) {
+      router.push(`/imdb-movie-stream-player?id=${encodeURIComponent(imdbID)}`);
+      return;
+    }
     setLoadingDetails(true);
     setErrorDetails(null);
     setSelectedMovie(null);
@@ -606,67 +696,26 @@ function MovieSearchContent() {
   }
 
   // 3. Render Search Matrix Layout
+  const pageTitle =
+    searchParams?.get('q')
+      ? `Results for "${searchParams.get('q')}"`
+      : searchParams?.get('type') === 'series'
+      ? 'Series'
+      : searchParams?.get('type') === 'movie'
+      ? 'Movies'
+      : searchParams?.get('genre')
+      ? `${searchParams.get('genre')} Movies`
+      : 'Browse Catalog';
+
   return (
-    <main className="min-h-screen bg-[var(--bg-base)]">
-
-      {/* Premium Hero Section */}
-      <div className="relative pt-[120px] pb-8 px-4 md:px-8 max-w-[1200px] mx-auto text-center">
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-[family-name:var(--font-sora)] font-extrabold tracking-tight text-[var(--text-primary)] mb-4">
-          Discover Cinematic <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--accent)] to-[#ff7e67]">Masterpieces</span>
+    <main className="min-h-screen bg-[var(--bg-base)] pt-24 pb-16">
+      <div className="max-w-[1320px] mx-auto px-4 md:px-8 mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl sm:text-3xl font-[family-name:var(--font-sora)] font-bold tracking-tight text-[var(--text-primary)]">
+          {pageTitle}
         </h1>
-        <p className="text-[var(--text-secondary)] text-lg max-w-2xl mx-auto font-[family-name:var(--font-dm-sans)] mb-10">
-          Explore thousands of premium movies and TV shows. Search by title, IMDb ID, or browse our curated trending collections.
-        </p>
-        
-        <div className="max-w-3xl mx-auto">
-          <form onSubmit={handleSearch} className="relative flex items-center group">
-            <div className="absolute inset-0 bg-[var(--accent)]/20 blur-3xl rounded-full opacity-0 group-focus-within:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
-            <Search className="absolute left-6 w-6 h-6 text-[var(--text-muted)] group-focus-within:text-[var(--accent)] transition-colors z-10" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search movies, TV shows, or paste IMDb ID..."
-              className="w-full bg-[var(--bg-elevated)]/50 backdrop-blur-2xl border border-white/10 rounded-full h-[64px] pl-[60px] pr-[150px] font-[family-name:var(--font-dm-sans)] text-[16px] text-[var(--text-primary)] focus:border-[var(--accent)]/50 focus:bg-white/10 outline-none transition-all shadow-2xl z-0"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className="absolute right-[114px] top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-white p-2 rounded-full hover:bg-white/10 transition-colors z-10 cursor-pointer"
-                aria-label="Clear search"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-            <button
-              type="submit"
-              disabled={loadingSearch || !query.trim()}
-              className="absolute right-2 top-1/2 -translate-y-1/2 bg-[var(--accent)] text-white px-6 h-[48px] rounded-full text-[14px] font-bold hover:bg-[var(--accent-hover)] transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center min-w-[100px] z-10 shadow-[0_0_20px_rgba(229,9,20,0.4)] cursor-pointer"
-            >
-              {loadingSearch ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Search'}
-            </button>
-          </form>
-
-          {/* Genre filter pills */}
-          <div className="flex items-center justify-center flex-wrap gap-3 mt-8">
-            {GENRES.map((genre) => (
-              <button
-                key={genre}
-                onClick={() => handleGenreClick(genre)}
-                className={`px-5 py-2 rounded-full text-[14px] font-[family-name:var(--font-dm-sans)] transition-all duration-300 border backdrop-blur-sm ${activeGenre === genre
-                    ? 'bg-[var(--accent)]/20 border-[var(--accent)]/50 text-[var(--accent)] font-bold shadow-[0_0_15px_rgba(229,9,20,0.15)]'
-                    : 'bg-white/5 border-white/10 text-[var(--text-secondary)] hover:bg-white/10 hover:border-white/20'
-                  }`}
-              >
-                {genre}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
 
-      <div className="max-w-[1200px] mx-auto px-4 md:px-8 py-8">
+      <div className="max-w-[1320px] mx-auto px-4 md:px-8">
 
         {/* Skeleton Loaders — searching */}
         {loadingSearch && (

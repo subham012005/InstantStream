@@ -2,32 +2,53 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
+
+const PLAYER_ROUTES = [
+  "/imdb-movie-stream-player",
+  "/play-direct-video-links",
+  "/telegram-video-player",
+  "/terabox-video-player",
+  "/google-drive-video-player",
+  "/hls-m3u8-stream-player",
+  "/subtitle-video-player",
+  "/watch-mp4-online-player",
+  "/watch-mkv-online-player",
+  "/m3u8-player-online",
+  "/mp4-stream-player",
+  "/browser-video-player-online",
+  "/stream-url-video-player",
+];
 
 export default function TelegramFloatingButton() {
+  const pathname = usePathname();
+  if (PLAYER_ROUTES.some((route) => pathname?.startsWith(route))) {
+    return null;
+  }
+
   return (
-    <div className="fixed bottom-6 right-6 z-[9999]">
-      <Link 
+    <div className="fixed bottom-4 right-4 z-40" style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+      <Link
         href="https://t.me/fluxplays"
         target="_blank"
         rel="noopener noreferrer"
-        className="group relative flex items-center justify-center w-[60px] h-[60px] rounded-full shadow-[0_4px_24px_rgba(42,171,238,0.4)] transition-transform duration-300 hover:scale-110 hover:-translate-y-1 bg-white"
-        aria-label="Join our Telegram Group"
+        className="group relative flex items-center justify-center w-12 h-12 rounded-full shadow-[0_4px_20px_rgba(42,171,238,0.35)] transition-transform duration-200 hover:scale-105 bg-white"
+        aria-label="Telegram: App releases, feature announcements and service updates."
       >
-        {/* Glow effect on hover */}
-        <div className="absolute inset-0 w-full h-full rounded-full bg-[#2AABEE] opacity-0 group-hover:animate-ping z-[-1]"></div>
-        
-        {/* Official Telegram SVG Icon */}
-        <Image 
-          src="/logos/telegram.svg" 
-          alt="Telegram" 
-          width={60} 
-          height={60} 
+        <Image
+          src="/logos/telegram.svg"
+          alt="Telegram"
+          width={48}
+          height={48}
           className="w-full h-full object-contain"
         />
 
-        {/* Tooltip on hover */}
-        <div className="absolute right-full mr-4 px-3 py-1.5 bg-[#161618] border border-white/10 rounded-lg text-sm text-white font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none whitespace-nowrap hidden sm:block">
-          Join our Telegram Group
+        {/* Explicit label & benefit tooltip on desktop */}
+        <div className="absolute right-full mr-3 px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border)] rounded-xl text-left opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap hidden sm:block shadow-xl">
+          <p className="text-xs font-semibold text-[var(--text-primary)]">Join FluxPlays Telegram</p>
+          <p className="text-[11px] text-[var(--text-secondary)]">
+            App releases, feature announcements and service updates.
+          </p>
         </div>
       </Link>
     </div>

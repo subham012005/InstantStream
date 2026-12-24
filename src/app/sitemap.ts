@@ -32,6 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: new Date("2026-10-29"), changeFrequency: "weekly", priority: 1.0 },
+    { url: `${baseUrl}/android`, lastModified: new Date("2026-12-22"), changeFrequency: "weekly", priority: 0.95 },
     { url: `${baseUrl}/movie-search`, lastModified: new Date("2026-10-29"), changeFrequency: "weekly", priority: 0.95 },
     { url: `${baseUrl}/tools`, lastModified: new Date("2026-07-13"), changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/tools/srt-to-vtt-converter`, lastModified: new Date("2026-07-13"), changeFrequency: "monthly", priority: 0.85 },

@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   // @ts-ignore - Next.js 16 feature for local network development
   allowedDevOrigins: ["192.168.203.55", "192.168.213.25", "10.48.181.25"],
   async headers() {
+    const isProd = process.env.NODE_ENV === "production";
     return [
       {
         source: "/(.*)",
@@ -12,24 +13,28 @@ const nextConfig: NextConfig = {
           { key: "Cross-Origin-Embedder-Policy", value: "unsafe-none" },
         ],
       },
-      {
-        source: "/_next/static/:path*",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
-      },
-      {
-        source: "/:path*\\.(svg|ico|webp|avif|woff2)",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=86400, stale-while-revalidate=604800",
-          },
-        ],
-      },
+      ...(isProd
+        ? [
+            {
+              source: "/_next/static/:path*",
+              headers: [
+                {
+                  key: "Cache-Control",
+                  value: "public, max-age=31536000, immutable",
+                },
+              ],
+            },
+            {
+              source: "/:path*\\.(svg|ico|webp|avif|woff2)",
+              headers: [
+                {
+                  key: "Cache-Control",
+                  value: "public, max-age=86400, stale-while-revalidate=604800",
+                },
+              ],
+            },
+          ]
+        : []),
     ];
   },
   images: {

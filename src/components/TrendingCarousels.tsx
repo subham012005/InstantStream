@@ -2,44 +2,81 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { Play, ChevronLeft, ChevronRight, Flame, Tv, Film } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  Play, ChevronLeft, ChevronRight, Film, Shuffle,
+  Bookmark, BookmarkCheck, RotateCcw, Star, Tv, ChevronDown
+} from "lucide-react";
+import { isFavorite, toggleFavorite } from "@/lib/player/favorites";
+import ContinueWatching from "@/components/ContinueWatching";
 
-interface CarouselItem {
+interface MediaCardItem {
   id: string;
   title: string;
   year: string;
   poster: string;
+  backdrop?: string;
+  logo?: string;
   type: "movie" | "series";
   rating?: string;
 }
 
-const CURATED_MOVIES = [
-  "tt1375666", // Inception
-  "tt0816692", // Interstellar
-  "tt15239678", // Dune: Part Two
-  "tt15398776", // Oppenheimer
-  "tt0468569", // The Dark Knight
-  "tt6263850", // Deadpool & Wolverine
-  "tt9362722", // Spider-Man: Across the Spider-Verse
-  "tt4154796", // Avengers: Endgame
+interface PlatformRow {
+  providerId: number;
+  title: string;
+  media: "movie" | "series";
+  items: MediaCardItem[];
+}
+
+interface CatalogRow {
+  id: string;
+  title: string;
+  media: "movie" | "series";
+  badge?: string;
+  viewMoreHref: string;
+  items: MediaCardItem[];
+}
+
+interface GenreCardItem {
+  name: string;
+  accent: string;
+  media: "movie" | "series";
+  href: string;
+  backdrop: string;
+}
+
+const CURATED_FALLBACK_IDS = [
+  { id: "tt1375666", type: "movie" as const },
+  { id: "tt0903747", type: "series" as const },
+  { id: "tt0816692", type: "movie" as const },
+  { id: "tt4574334", type: "series" as const },
+  { id: "tt15239678", type: "movie" as const },
+  { id: "tt0944947", type: "series" as const },
 ];
 
-const CURATED_SERIES = [
-  "tt0903747", // Breaking Bad
-  "tt4574334", // Stranger Things
-  "tt0944947", // Game of Thrones
-  "tt1190634", // The Boys
-  "tt11198330", // House of the Dragon
-  "tt3581920", // The Last of Us
-  "tt5753856", // Dark
-  "tt13443470", // Wednesday
+const GENRES = [
+  "All",
+  "Action",
+  "Sci-Fi",
+  "Thriller",
+  "Comedy",
+  "Drama",
+  "Horror",
+  "Mystery",
+  "Romance",
 ];
 
-async function fetchCarouselItem(imdbId: string, fallbackType: "movie" | "series"): Promise<CarouselItem | null> {
+const INITIAL_CATALOG_COUNT = 6;
+
+async function fetchImdbFallbackItem(
+  imdbId: string,
+  fallbackType: "movie" | "series",
+  signal?: AbortSignal
+): Promise<MediaCardItem | null> {
   try {
-    // 1. Direct IMDb suggestion CDN (0 Vercel CDN requests)
     const imdbRes = await fetch(
-      `https://v3.sg.media-imdb.com/suggestion/x/${encodeURIComponent(imdbId)}.json`
+      `https://v3.sg.media-imdb.com/suggestion/x/${encodeURIComponent(imdbId)}.json`,
+      { signal }
     );
     if (imdbRes.ok) {
       const data = await imdbRes.json();
@@ -54,175 +91,316 @@ async function fetchCarouselItem(imdbId: string, fallbackType: "movie" | "series
         };
       }
     }
-  } catch {
-    // fall through to /api/omdb fallback
+  } catch (err: any) {
+    if (err?.name === "AbortError") throw err;
   }
-
-  try {
-    const omdbRes = await fetch(`/api/omdb?id=${encodeURIComponent(imdbId)}`);
-    if (!omdbRes.ok) return null;
-    const d = await omdbRes.json();
-    if (d.Response === "False") return null;
-    return {
-      id: d.imdbID || imdbId,
-      title: d.Title,
-      year: d.Year || "",
-      poster: d.Poster && d.Poster !== "N/A" ? d.Poster : "",
-      type: (d.Type === "series" ? "series" : "movie") as "movie" | "series",
-      rating: d.imdbRating && d.imdbRating !== "N/A" ? d.imdbRating : undefined,
-    };
-  } catch {
-    return null;
-  }
+  return null;
 }
 
-function CarouselRow({
-  title,
-  icon,
-  items,
-  loading,
-  badgeLabel,
-}: {
-  title: string;
-  icon: React.ReactNode;
-  items: CarouselItem[];
-  loading: boolean;
-  badgeLabel: string;
-}) {
-  const scrollRef = useRef<HTMLDivElement>(null);
+function PosterCard({ item }: { item: MediaCardItem }) {
+  const [fav, setFav] = useState(false);
 
-  const scroll = (dir: "left" | "right") => {
-    if (!scrollRef.current) return;
-    const offset = dir === "left" ? -520 : 520;
-    scrollRef.current.scrollBy({ left: offset, behavior: "smooth" });
+  useEffect(() => {
+    setFav(isFavorite(item.id));
+    const sync = () => setFav(isFavorite(item.id));
+    window.addEventListener("instantstream_favorites_updated", sync);
+    return () => window.removeEventListener("instantstream_favorites_updated", sync);
+  }, [item.id]);
+
+  const handleToggleFav = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const next = toggleFavorite({
+      id: item.id,
+      title: item.title,
+      poster: item.poster || undefined,
+      type: item.type,
+      year: item.year,
+      rating: item.rating,
+    });
+    setFav(next);
   };
 
   return (
-    <div className="relative group/row mb-12">
-      <div className="flex items-center justify-between mb-4 px-4 md:px-8">
-        <div className="flex items-center gap-2.5">
+    <div className="group/card shrink-0 w-[146px] sm:w-[172px] md:w-[192px] snap-start flex flex-col">
+      <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border)] group-hover/card:border-[var(--accent)]/70 transition-all duration-200">
+        <Link
+          href={`/imdb-movie-stream-player?id=${encodeURIComponent(item.id)}`}
+          prefetch={false}
+          className="block w-full h-full"
+        >
+          {item.poster ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={item.poster}
+              alt={item.title}
+              width={192}
+              height={288}
+              className="w-full h-full object-cover transition-transform duration-300 group-hover/card:scale-105"
+              loading="lazy"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-[var(--bg-elevated)]">
+              <Film className="w-8 h-8 text-[var(--text-muted)]" />
+            </div>
+          )}
+
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+
+          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-opacity duration-200">
+            <div className="w-11 h-11 rounded-full bg-[var(--accent)] text-white flex items-center justify-center shadow-lg">
+              <Play className="w-5 h-5 fill-current ml-0.5" />
+            </div>
+          </div>
+
+          <div className="absolute bottom-0 inset-x-0 p-3">
+            <h3 className="font-[family-name:var(--font-sora)] font-semibold text-xs md:text-sm text-white truncate">
+              {item.title}
+            </h3>
+            <div className="flex items-center justify-between text-[11px] text-white/75 mt-0.5">
+              <span>{item.year || (item.type === "series" ? "Series" : "Movie")}</span>
+              {item.rating && (
+                <span className="inline-flex items-center gap-0.5 text-[#f5c518] font-semibold">
+                  <Star className="w-3 h-3 fill-current" />
+                  {item.rating}
+                </span>
+              )}
+            </div>
+          </div>
+        </Link>
+
+        <button
+          type="button"
+          onClick={handleToggleFav}
+          aria-label={fav ? `Remove ${item.title} from saved` : `Save ${item.title}`}
+          aria-pressed={fav}
+          className={`absolute top-2 right-2 z-10 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md transition-all cursor-pointer ${
+            fav
+              ? "bg-[var(--accent)] text-white opacity-100"
+              : "bg-black/65 text-white/80 hover:text-white opacity-90 sm:opacity-0 sm:group-hover/card:opacity-100"
+          }`}
+        >
+          {fav ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function LandscapeCard({ item }: { item: MediaCardItem }) {
+  const [fav, setFav] = useState(false);
+
+  useEffect(() => {
+    setFav(isFavorite(item.id));
+    const sync = () => setFav(isFavorite(item.id));
+    window.addEventListener("instantstream_favorites_updated", sync);
+    return () => window.removeEventListener("instantstream_favorites_updated", sync);
+  }, [item.id]);
+
+  const handleToggleFav = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const next = toggleFavorite({
+      id: item.id,
+      title: item.title,
+      poster: item.poster || undefined,
+      type: item.type,
+      year: item.year,
+      rating: item.rating,
+    });
+    setFav(next);
+  };
+
+  return (
+    <div className="group/card shrink-0 w-[260px] sm:w-[300px] md:w-[320px] snap-start flex flex-col">
+      <div className="relative aspect-[16/9] rounded-xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border)] group-hover/card:border-[var(--accent)]/70 transition-all duration-200">
+        <Link
+          href={`/imdb-movie-stream-player?id=${encodeURIComponent(item.id)}`}
+          prefetch={false}
+          className="block w-full h-full"
+        >
+          {item.backdrop || item.poster ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={item.backdrop || item.poster}
+              alt={item.title}
+              width={320}
+              height={180}
+              className="w-full h-full object-cover transition-transform duration-300 group-hover/card:scale-105"
+              loading="lazy"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-[var(--bg-elevated)]">
+              <Film className="w-8 h-8 text-[var(--text-muted)]" />
+            </div>
+          )}
+
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+
+          {/* TMDB Logo Overlay or Clean Text Title */}
+          <div className="absolute bottom-3 left-3.5 right-12 flex flex-col items-start">
+            {item.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={item.logo}
+                alt={item.title}
+                className="max-h-10 max-w-[180px] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] mb-1"
+                loading="lazy"
+              />
+            ) : (
+              <h3 className="font-[family-name:var(--font-sora)] font-bold text-sm text-white truncate w-full">
+                {item.title}
+              </h3>
+            )}
+            <div className="flex items-center gap-2 text-[11px] text-white/75">
+              {item.year && <span>{item.year}</span>}
+              {item.rating && (
+                <span className="inline-flex items-center gap-0.5 text-[#f5c518] font-semibold">
+                  <Star className="w-3 h-3 fill-current" />
+                  {item.rating}
+                </span>
+              )}
+            </div>
+          </div>
+        </Link>
+
+        <button
+          type="button"
+          onClick={handleToggleFav}
+          aria-label={fav ? `Remove ${item.title} from saved` : `Save ${item.title}`}
+          aria-pressed={fav}
+          className={`absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md transition-all cursor-pointer ${
+            fav
+              ? "bg-[var(--accent)] text-white opacity-100"
+              : "bg-black/65 text-white/80 hover:text-white opacity-90 sm:opacity-0 sm:group-hover/card:opacity-100"
+          }`}
+        >
+          {fav ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function HorizontalRow({
+  title,
+  icon,
+  viewMoreHref,
+  items,
+  variant = "poster",
+}: {
+  title: string;
+  icon?: React.ReactNode;
+  viewMoreHref?: string;
+  items: MediaCardItem[];
+  variant?: "poster" | "landscape";
+}) {
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  if (!items || items.length === 0) return null;
+
+  const scrollRow = (dir: "left" | "right") => {
+    if (!rowRef.current) return;
+    rowRef.current.scrollBy({ left: dir === "left" ? -560 : 560, behavior: "smooth" });
+  };
+
+  return (
+    <div>
+      <div className="px-4 md:px-8 mb-3.5 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2 min-w-0">
           {icon}
-          <h2 className="font-[family-name:var(--font-sora)] font-bold text-xl md:text-2xl text-[var(--text-primary)] tracking-tight">
+          <h3 className="font-[family-name:var(--font-sora)] font-bold text-lg md:text-xl text-[var(--text-primary)] tracking-tight truncate">
             {title}
-          </h2>
+          </h3>
         </div>
-        <div className="hidden sm:flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => scroll("left")}
-            aria-label={`Scroll ${title} left`}
-            className="w-8 h-8 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] hover:border-[var(--accent)]/60 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scroll("right")}
-            aria-label={`Scroll ${title} right`}
-            className="w-8 h-8 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] hover:border-[var(--accent)]/60 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+        <div className="flex items-center gap-2 shrink-0">
+          {viewMoreHref && (
+            <Link
+              href={viewMoreHref}
+              prefetch={false}
+              className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors mr-1"
+            >
+              View more →
+            </Link>
+          )}
+          <div className="hidden sm:flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => scrollRow("left")}
+              aria-label={`Scroll ${title} left`}
+              className="w-8 h-8 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] hover:border-[var(--accent)]/60 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollRow("right")}
+              aria-label={`Scroll ${title} right`}
+              className="w-8 h-8 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] hover:border-[var(--accent)]/60 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
 
       <div
-        ref={scrollRef}
-        className="flex gap-3.5 md:gap-4 overflow-x-auto scrollbar-hide px-4 md:px-8 pb-3 snap-x snap-mandatory"
+        ref={rowRef}
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            scrollRow("left");
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            scrollRow("right");
+          }
+        }}
+        aria-label={`${title} collection`}
+        className="flex gap-3.5 md:gap-4 overflow-x-auto scrollbar-hide px-4 md:px-8 pb-2 snap-x snap-mandatory focus:outline-none"
       >
-        {loading
-          ? Array.from({ length: 7 }).map((_, i) => (
-              <div
-                key={i}
-                className="shrink-0 w-[145px] sm:w-[175px] md:w-[205px] snap-start"
-              >
-                <div className="aspect-[2/3] rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] animate-pulse" />
-                <div className="h-3.5 w-3/4 bg-[var(--bg-surface)] rounded mt-2.5 animate-pulse" />
-              </div>
-            ))
-          : items.map((item, idx) => (
-              <Link
-                key={item.id}
-                href={`/imdb-movie-stream-player?id=${encodeURIComponent(item.id)}&autoplay=1`}
-                prefetch={false}
-                className="group/card shrink-0 w-[145px] sm:w-[175px] md:w-[205px] snap-start flex flex-col"
-              >
-                <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border)] group-hover/card:border-[var(--accent)]/70 transition-all duration-300 group-hover/card:-translate-y-1.5 group-hover/card:shadow-[0_14px_34px_rgba(230,59,46,0.22)]">
-                  {item.poster ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={item.poster}
-                      alt={item.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-[var(--bg-elevated)]">
-                      <Film className="w-8 h-8 text-[var(--text-muted)]" />
-                    </div>
-                  )}
-
-                  {/* Gradient overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover/card:opacity-95 transition-opacity" />
-
-                  {/* Top rank & rating */}
-                  <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
-                    <span className="px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md border border-white/10 text-[10px] font-bold uppercase tracking-wider text-white">
-                      #{idx + 1} {badgeLabel}
-                    </span>
-                    {item.rating && (
-                      <span className="px-1.5 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-[10px] font-bold text-[#f5c518]">
-                        ★ {item.rating}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Hover Play Circle */}
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-opacity duration-200">
-                    <div className="w-12 h-12 rounded-full bg-[var(--accent)] text-white flex items-center justify-center shadow-[0_0_25px_rgba(230,59,46,0.7)] scale-90 group-hover/card:scale-100 transition-transform">
-                      <Play className="w-5 h-5 fill-current ml-0.5" />
-                    </div>
-                  </div>
-
-                  {/* Bottom Title inside poster */}
-                  <div className="absolute bottom-0 inset-x-0 p-3">
-                    <h3 className="font-[family-name:var(--font-sora)] font-bold text-xs md:text-sm text-white truncate group-hover/card:text-[var(--accent)] transition-colors">
-                      {item.title}
-                    </h3>
-                    <p className="text-[11px] text-white/60 mt-0.5">
-                      {item.year || (item.type === "series" ? "Series" : "Movie")}
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            ))}
+        {items.map((item) =>
+          variant === "landscape" ? (
+            <LandscapeCard key={`${title}-${item.id}`} item={item} />
+          ) : (
+            <PosterCard key={`${title}-${item.id}`} item={item} />
+          )
+        )}
       </div>
     </div>
   );
 }
 
 export default function TrendingCarousels() {
-  const [movies, setMovies] = useState<CarouselItem[]>([]);
-  const [series, setSeries] = useState<CarouselItem[]>([]);
+  const router = useRouter();
+
+  const [trendingTV, setTrendingTV] = useState<MediaCardItem[]>([]);
+  const [platformRows, setPlatformRows] = useState<PlatformRow[]>([]);
+  const [catalogRows, setCatalogRows] = useState<CatalogRow[]>([]);
+  const [popularGenres, setPopularGenres] = useState<GenreCardItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showAllCatalogs, setShowAllCatalogs] = useState(false);
+
+  const [mediaFilter, setMediaFilter] = useState<"all" | "movie" | "series">("all");
+  const [selectedGenre, setSelectedGenre] = useState("All");
+  const [genreItems, setGenreItems] = useState<MediaCardItem[]>([]);
+  const [genreLoading, setGenreLoading] = useState(false);
+  const [genreError, setGenreError] = useState(false);
 
   useEffect(() => {
     let active = true;
-    const CACHE_KEY = "trending_carousels_v1";
-    const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+    const CACHE_KEY = "fluxplays_below_fold_v1";
+    const CACHE_TTL_MS = 30 * 60 * 1000;
 
     try {
       const raw = localStorage.getItem(CACHE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (
-          parsed?.ts &&
-          Date.now() - parsed.ts < CACHE_TTL_MS &&
-          Array.isArray(parsed.movies) &&
-          Array.isArray(parsed.series)
-        ) {
-          setMovies(parsed.movies);
-          setSeries(parsed.series);
+        if (parsed?.ts && Date.now() - parsed.ts < CACHE_TTL_MS && parsed.data) {
+          setTrendingTV(parsed.data.trendingTV || []);
+          setPlatformRows(parsed.data.platformRows || []);
+          setCatalogRows(parsed.data.catalogRows || []);
+          setPopularGenres(parsed.data.popularGenres || []);
           setLoading(false);
           return () => {
             active = false;
@@ -231,50 +409,248 @@ export default function TrendingCarousels() {
       }
     } catch {}
 
-    Promise.all([
-      Promise.all(CURATED_MOVIES.map((id) => fetchCarouselItem(id, "movie"))),
-      Promise.all(CURATED_SERIES.map((id) => fetchCarouselItem(id, "series"))),
-    ]).then(([movieRes, seriesRes]) => {
+    (async () => {
+      try {
+        const res = await fetch("/api/discovery");
+        if (res.ok) {
+          const data = await res.json();
+          if (!data.fallback && active) {
+            setTrendingTV(data.trendingTV || []);
+            setPlatformRows(data.platformRows || []);
+            setCatalogRows(data.catalogRows || []);
+            setPopularGenres(data.popularGenres || []);
+            setLoading(false);
+            try {
+              localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+            } catch {}
+            return;
+          }
+        }
+      } catch {}
+
+      const fallbackRes = await Promise.all(
+        CURATED_FALLBACK_IDS.map((x) => fetchImdbFallbackItem(x.id, x.type))
+      );
       if (!active) return;
-      const validMovies = movieRes.filter((x): x is CarouselItem => x !== null);
-      const validSeries = seriesRes.filter((x): x is CarouselItem => x !== null);
-      setMovies(validMovies);
-      setSeries(validSeries);
+      const valid = fallbackRes.filter((x): x is MediaCardItem => x !== null);
+      setCatalogRows([
+        {
+          id: "featured-picks",
+          title: "Featured Picks",
+          media: "movie",
+          viewMoreHref: "/movie-search",
+          items: valid,
+        },
+      ]);
       setLoading(false);
-      if (validMovies.length > 0 || validSeries.length > 0) {
-        try {
-          localStorage.setItem(
-            CACHE_KEY,
-            JSON.stringify({ ts: Date.now(), movies: validMovies, series: validSeries })
-          );
-        } catch {}
-      }
-    });
+    })();
+
     return () => {
       active = false;
     };
   }, []);
 
-  if (!loading && movies.length === 0 && series.length === 0) {
-    return null;
-  }
+  useEffect(() => {
+    if (selectedGenre === "All") {
+      setGenreItems([]);
+      setGenreLoading(false);
+      setGenreError(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setGenreLoading(true);
+    setGenreError(false);
+
+    (async () => {
+      try {
+        const res = await fetch(`/api/imdb-scrape?genre=${encodeURIComponent(selectedGenre)}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error("Genre fetch failed");
+        const data = await res.json();
+        const ids: string[] = Array.isArray(data?.ids) ? data.ids.slice(0, 14) : [];
+        if (ids.length === 0) {
+          setGenreItems([]);
+          setGenreLoading(false);
+          return;
+        }
+        const resolved = await Promise.all(
+          ids.map((id) => fetchImdbFallbackItem(id, "movie", controller.signal))
+        );
+        if (!controller.signal.aborted) {
+          setGenreItems(resolved.filter((x): x is MediaCardItem => x !== null));
+          setGenreLoading(false);
+        }
+      } catch (err: any) {
+        if (err?.name !== "AbortError") {
+          setGenreItems([]);
+          setGenreError(true);
+          setGenreLoading(false);
+        }
+      }
+    })();
+
+    return () => controller.abort();
+  }, [selectedGenre]);
+
+  const handleSurpriseMe = () => {
+    const pool: MediaCardItem[] = [
+      ...trendingTV,
+      ...platformRows.flatMap((r) => r.items),
+      ...catalogRows.flatMap((r) => r.items),
+      ...genreItems,
+    ];
+    if (pool.length === 0) {
+      const pick = CURATED_FALLBACK_IDS[Math.floor(Math.random() * CURATED_FALLBACK_IDS.length)];
+      router.push(`/imdb-movie-stream-player?id=${encodeURIComponent(pick.id)}`);
+      return;
+    }
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    router.push(`/imdb-movie-stream-player?id=${encodeURIComponent(pick.id)}`);
+  };
+
+  const filteredCatalogRows = catalogRows.filter((row) =>
+    mediaFilter === "all" ? true : row.media === mediaFilter
+  );
+  const visibleCatalogRows = showAllCatalogs
+    ? filteredCatalogRows
+    : filteredCatalogRows.slice(0, INITIAL_CATALOG_COUNT);
+  const remainingCatalogCount = Math.max(0, filteredCatalogRows.length - INITIAL_CATALOG_COUNT);
+
+  const showTrendingTV = (mediaFilter === "all" || mediaFilter === "series") && trendingTV.length > 0;
+  const showPlatformRows = (mediaFilter === "all" || mediaFilter === "movie") && platformRows.length > 0;
 
   return (
-    <section className="w-full max-w-[1280px] mx-auto pt-4 pb-6">
-      <CarouselRow
-        title="Trending Movies"
-        icon={<Flame className="w-5 h-5 text-[var(--accent)]" />}
-        items={movies}
-        loading={loading}
-        badgeLabel="Movie"
-      />
-      <CarouselRow
-        title="Popular TV Shows"
-        icon={<Tv className="w-5 h-5 text-[#f5c518]" />}
-        items={series}
-        loading={loading}
-        badgeLabel="TV"
-      />
+    <section className="w-full max-w-[1320px] mx-auto pt-2 pb-10 space-y-10">
+      {/* Unified Discovery Controls Header */}
+      <div className="px-4 md:px-8 flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="font-[family-name:var(--font-sora)] font-bold text-xl md:text-2xl text-[var(--text-primary)] tracking-tight">
+              Movies &amp; Series
+            </h2>
+
+            <div
+              role="group"
+              aria-label="Filter by media type"
+              className="inline-flex items-center p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)]"
+            >
+              {(
+                [
+                  { id: "all", label: "All" },
+                  { id: "movie", label: "Movies" },
+                  { id: "series", label: "Series" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={mediaFilter === tab.id}
+                  onClick={() => setMediaFilter(tab.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    mediaFilter === tab.id
+                      ? "bg-[var(--accent)] text-white"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSurpriseMe}
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--border)] border border-[var(--border)] text-[var(--text-primary)] text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <Shuffle className="w-3.5 h-3.5 text-[var(--accent)]" />
+              <span>Surprise Me</span>
+            </button>
+
+            <Link
+              href={
+                mediaFilter === "series"
+                  ? "/movie-search?type=series"
+                  : mediaFilter === "movie"
+                  ? "/movie-search?type=movie"
+                  : "/movie-search"
+              }
+              prefetch={false}
+              className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors px-2"
+            >
+              View all →
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Loading Skeletons */}
+      {loading && (
+        <div className="flex gap-3.5 px-4 md:px-8 overflow-hidden">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="shrink-0 w-[146px] sm:w-[172px] md:w-[192px]">
+              <div className="aspect-[2/3] rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] animate-pulse" />
+              <div className="h-3.5 w-3/4 bg-[var(--bg-surface)] rounded mt-2.5 animate-pulse" />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Platform Rows (16:9 Backdrop + TMDB Logo Cards) */}
+      {!loading &&
+        showPlatformRows &&
+        platformRows.map((row, idx) => (
+          <React.Fragment key={`platform-${row.providerId}`}>
+            <HorizontalRow
+              title={row.title}
+              viewMoreHref={`/movie-search?q=${encodeURIComponent(row.title)}`}
+              items={row.items}
+              variant="landscape"
+            />
+            {idx === 0 && <ContinueWatching />}
+          </React.Fragment>
+        ))}
+
+      {!loading && !showPlatformRows && <ContinueWatching />}
+
+      {/* Trending TV */}
+      {!loading && showTrendingTV && (
+        <HorizontalRow
+          title="Trending TV Shows"
+          icon={<Tv className="w-4 h-4 text-[#f5c518]" />}
+          viewMoreHref="/movie-search?type=series"
+          items={trendingTV}
+          variant="poster"
+        />
+      )}
+
+      {/* Curated Catalog Rows (6 initially + Load More button) */}
+      {!loading &&
+        visibleCatalogRows.map((row) => (
+          <HorizontalRow
+            key={row.id}
+            title={row.title}
+            viewMoreHref={row.viewMoreHref}
+            items={row.items}
+            variant="poster"
+          />
+        ))}
+
+      {!loading && remainingCatalogCount > 0 && !showAllCatalogs && (
+        <div className="px-4 md:px-8 flex justify-center pt-2">
+          <button
+            type="button"
+            onClick={() => setShowAllCatalogs(true)}
+            className="inline-flex items-center gap-2 px-6 py-3 min-h-[44px] rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--border)] hover:border-[var(--accent)]/60 text-xs sm:text-sm font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            <span>Load More Collections ({remainingCatalogCount} more)</span>
+            <ChevronDown className="w-4 h-4 text-[var(--accent)]" />
+          </button>
+        </div>
+      )}
     </section>
   );
 }

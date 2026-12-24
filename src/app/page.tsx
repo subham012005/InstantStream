@@ -1,14 +1,13 @@
 import Script from "next/script";
 import Image from "next/image";
 import {
-  Film, Code, Search, ArrowRight, PlaySquare, Clapperboard, MonitorPlay, Link2, Sparkles, Star, Zap, RefreshCw, Smartphone, Download
+  Film, Code, Search, ArrowRight, PlaySquare, Clapperboard, MonitorPlay, Link2, Sparkles, Star, Zap, RefreshCw, Smartphone, Download, Send, Play, Wrench
 } from "lucide-react";
-import HeroIMDbSearch from "@/components/HeroIMDbSearch";
+import FeaturedHero from "@/components/FeaturedHero";
 import Link from "next/link";
 import { LandingPageStats } from "@/components/LandingPageStats";
 import QuickAccessButtons from "@/components/QuickAccessButtons";
 import AndroidAppBanner from "@/components/AndroidAppBanner";
-import ContinueWatching from "@/components/ContinueWatching";
 import TrendingCarousels from "@/components/TrendingCarousels";
 import { Metadata } from "next";
 
@@ -28,82 +27,17 @@ export default function Home() {
     <>
       <main className="relative bg-[var(--bg-base)] min-h-screen">
 
-        {/* SECTION 1: HERO */}
-        <section className="relative min-h-[76vh] flex flex-col items-center justify-center pt-24 pb-8 px-4 md:px-8">
-          {/* Subtle Radial Gradient */}
-          <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-            <div className="w-[600px] h-[600px] rounded-full bg-[rgba(230,59,46,0.06)] blur-[80px]" />
-          </div>
+        {/* SECTION 1: FULL-BLEED FEATURED HERO */}
+        <FeaturedHero />
 
-          <div className="relative z-10 max-w-[800px] w-full mx-auto flex flex-col items-center text-center">
-
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] mb-6 animate-fade-in">
-              <span className="text-[12px] font-[family-name:var(--font-dm-sans)] text-[var(--text-secondary)]">
-                ✦ Free · No Signup · Works Instantly
-              </span>
-            </div>
-
-            <h1 className="font-[family-name:var(--font-sora)] text-[clamp(48px,8vw,96px)] font-bold leading-[1.05] text-[var(--text-primary)] mb-6 tracking-tight flex flex-col items-center">
-              <span className="block">Watch Anything,</span>
-              <span className="text-[var(--accent)] block">Instantly.</span>
-            </h1>
-
-            <p className="font-[family-name:var(--font-dm-sans)] text-[18px] text-[var(--text-secondary)] max-w-[520px] mx-auto mb-10 leading-relaxed">
-              Search millions of movies and stream instantly — no downloads, no account.
-            </p>
-
-            {/* Movie search bar */}
-            <div className="w-full max-w-[720px] mb-12">
-              <HeroIMDbSearch />
-            </div>
-
-            {/* IMDb Player CTA & Android App CTA */}
-            <div className="flex flex-col sm:flex-row items-center gap-6 justify-center w-full max-w-[640px] mx-auto mt-2">
-              <div className="flex flex-col items-center gap-2 w-full sm:w-auto">
-                <span className="text-[12px] text-[var(--text-muted)] font-[family-name:var(--font-dm-sans)]">
-                  Already have an IMDb ID?
-                </span>
-                <Link
-                  href="/imdb-movie-stream-player"
-                  prefetch={false}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#f5c518] hover:bg-[#e6b800] text-black rounded-[12px] px-[28px] py-[14px] text-[15px] font-bold transition-all hover:scale-[1.02] active:scale-[0.98] shadow-[0_8px_24px_rgba(245,197,24,0.15)]"
-                >
-                  <span>Stream by IMDb ID</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-
-              <div className="flex flex-col items-center gap-2 w-full sm:w-auto">
-                <span className="text-[12px] text-[var(--text-muted)] font-[family-name:var(--font-dm-sans)]">
-                  Prefer a mobile app?
-                </span>
-                <a
-                  href="https://expo.dev/artifacts/eas/UhnSlNFkjj9OW06atxVVicaWRiXhl-uccUp1t4Db3cg.apk"
-                  download="FluxPlays.apk"
-                  className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white rounded-[12px] px-[28px] py-[14px] text-[15px] font-bold transition-all hover:scale-[1.02] active:scale-[0.98] shadow-[0_8px_24px_rgba(230,59,46,0.15)] border border-[rgba(230,59,46,0.2)]"
-                >
-                  <Smartphone className="w-4 h-4" />
-                  <span>Download Android App</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Premium Mirrors Quick Access */}
-            <QuickAccessButtons />
-
-          </div>
-        </section>
-
-        {/* SECTION: CONTINUE WATCHING (Renders when user has active playback history) */}
-        <div className="max-w-[1280px] mx-auto px-4 md:px-8 pt-2">
-          <ContinueWatching />
-        </div>
-
-        {/* SECTION: TRENDING MOVIES & TV SHOWS */}
+        {/* SECTION: DISCOVERY COLLECTIONS + CONTINUE WATCHING BELOW FIRST ROW */}
         <TrendingCarousels />
 
-        {/* MOBILE APP RELEASE BANNER */}
+        {/* MOBILE / APP BANNER (COMPACT & DISMISSIBLE) */}
         <AndroidAppBanner />
+
+        {/* PLATFORM SHORTCUTS & DOWNLOADS */}
+        <QuickAccessButtons />
 
         {/* SECTION 2: PICK YOUR INTENT */}
         <section className="py-24 px-4 md:px-8 max-w-[1200px] mx-auto">
@@ -314,46 +248,116 @@ export default function Home() {
           </div>
         </section>
 
-        {/* SECTION 3: TOOLS STRIP */}
-        <section className="py-16 px-4 md:px-8 max-w-[1200px] mx-auto border-t border-[var(--border-subtle)]">
-          <div className="flex items-center gap-4 mb-8">
-            <h2 className="font-[family-name:var(--font-sora)] font-bold text-[20px] text-[var(--text-primary)]">All Free Tools</h2>
-            <Link href="/tools" prefetch={false} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
-              →
+        {/* SECTION 3: TOOLS (Clean 3-column utility cards) */}
+        <section className="py-16 px-4 md:px-8 max-w-[1320px] mx-auto border-t border-[var(--border-subtle)]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--text-muted)] block mb-2">
+                A little more useful
+              </span>
+              <h2 className="font-[family-name:var(--font-sora)] font-bold text-2xl sm:text-3xl text-[var(--text-primary)] tracking-tight">
+                Your links. Your tools.
+              </h2>
+              <p className="font-[family-name:var(--font-dm-sans)] text-sm text-[var(--text-secondary)] mt-1.5">
+                Keep the utilities you need, without cluttering your next discovery.
+              </p>
+            </div>
+            <Link
+              href="/tools"
+              prefetch={false}
+              className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors shrink-0"
+            >
+              All 11 tools →
             </Link>
           </div>
 
-          <div className="flex overflow-x-auto gap-4 pb-4 hide-scrollbar md:grid md:grid-cols-4 md:overflow-visible">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
-              { name: '⭐ IMDb Player', href: '/imdb-movie-stream-player', desc: 'Stream by IMDb ID' },
-              { name: '⭐ Telegram Player', href: '/telegram-video-player', desc: 'Stream Telegram videos online' },
-              { name: '⭐ TeraBox Player', href: '/terabox-video-player', desc: 'Stream TeraBox videos online' },
-              { name: '⭐ Movie Search', href: '/movie-search', desc: 'Find & stream movies' },
-              { name: 'HLS Player', href: '/hls-m3u8-stream-player', desc: '.m3u8 file support' },
-              { name: 'Google Drive', href: '/google-drive-video-player', desc: 'Play Drive links' },
-              { name: 'Paste & Play', href: '/play-direct-video-links', desc: 'Direct URL streaming' },
-              { name: 'Subtitle Player', href: '/subtitle-video-player', desc: 'Add SRT/VTT captions' },
-              { name: 'SRT ↔ VTT', href: '/tools/srt-to-vtt-converter', desc: 'Convert subtitle files' },
-              { name: 'IPTV Validator', href: '/tools/iptv-playlist-validator', desc: 'Parse & verify M3U' },
-              { name: 'HLS Latency', href: '/tools/hls-latency-tester', desc: 'Measure stream latency' },
-              { name: 'MP4 Player', href: '/watch-mp4-online-player', desc: 'Progressive MP4 stream' },
-              { name: 'IMDb↔TMDB', href: '/tools/imdb-tmdb-converter', desc: 'Convert media IDs' },
-            ].map(tool => (
-              <Link
-                key={tool.name}
-                href={tool.href}
-                prefetch={false}
-                className="shrink-0 w-[240px] md:w-auto bg-[var(--bg-surface)] border border-[var(--border)] rounded-[10px] p-[12px_16px] hover:border-[var(--accent)] transition-colors group flex items-start gap-3"
-              >
-                <div className="w-8 h-8 rounded-lg bg-[var(--bg-elevated)] flex items-center justify-center shrink-0">
-                  <PlaySquare className="w-4 h-4 text-[var(--accent)]" />
-                </div>
-                <div>
-                  <div className="font-[family-name:var(--font-sora)] font-bold text-[14px] text-[var(--text-primary)] mb-1">{tool.name}</div>
-                  <div className="font-[family-name:var(--font-dm-sans)] text-[12px] text-[var(--text-muted)] truncate">{tool.desc}</div>
-                </div>
-              </Link>
-            ))}
+              {
+                name: "Telegram video player",
+                desc: "Paste a public Telegram video link and open the existing player.",
+                href: "/telegram-video-player",
+                icon: Send,
+              },
+              {
+                name: "Direct link player",
+                desc: "Bring your own video URL to the live FluxPlays player.",
+                href: "/play-direct-video-links",
+                icon: Play,
+              },
+              {
+                name: "HLS stream player",
+                desc: "Open your .m3u8 stream using the existing HLS player.",
+                href: "/hls-m3u8-stream-player",
+                icon: Play,
+              },
+              {
+                name: "Google Drive player",
+                desc: "Open the existing tool for supported shared Drive links.",
+                href: "/google-drive-video-player",
+                icon: Play,
+              },
+              {
+                name: "Subtitle converter",
+                desc: "Convert subtitle formats with the existing SRT and VTT tool.",
+                href: "/tools/srt-to-vtt-converter",
+                icon: Wrench,
+              },
+              {
+                name: "IMDb / TMDB converter",
+                desc: "Find the matching media identifier using the live converter.",
+                href: "/tools/imdb-tmdb-converter",
+                icon: Wrench,
+              },
+            ].map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <Link
+                  key={tool.name}
+                  href={tool.href}
+                  prefetch={false}
+                  className="group bg-[var(--bg-surface)] border border-[var(--border)] hover:border-[var(--accent)]/60 rounded-2xl p-6 flex flex-col justify-between min-h-[168px] transition-colors"
+                >
+                  <div>
+                    <Icon className="w-4 h-4 text-[var(--accent)] mb-4" />
+                    <h3 className="font-[family-name:var(--font-sora)] font-semibold text-base text-[var(--text-primary)] group-hover:text-white transition-colors mb-1.5">
+                      {tool.name}
+                    </h3>
+                    <p className="font-[family-name:var(--font-dm-sans)] text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                      {tool.desc}
+                    </p>
+                  </div>
+                  <span className="mt-5 text-xs font-medium text-[var(--text-primary)] underline underline-offset-4 decoration-[var(--border)] group-hover:decoration-[var(--accent)] transition-colors">
+                    Open live tool
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Telegram Announcement Banner */}
+          <div className="mt-8 rounded-2xl bg-[#0e151d] border border-[#1d2d3d] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-4">
+              <div className="w-11 h-11 rounded-xl bg-[#2AABEE] flex items-center justify-center shrink-0">
+                <Send className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h3 className="font-[family-name:var(--font-sora)] font-bold text-base text-white">
+                  Good things are coming.
+                </h3>
+                <p className="text-xs sm:text-sm text-white/75 mt-0.5">
+                  App releases, feature announcements and service updates. All on Telegram.
+                </p>
+              </div>
+            </div>
+            <a
+              href="https://t.me/fluxplays"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center px-5 py-2.5 min-h-[44px] rounded-xl bg-[#2AABEE] hover:bg-[#229ED9] text-white text-xs sm:text-sm font-semibold transition-colors shrink-0"
+            >
+              Join Telegram
+            </a>
           </div>
         </section>
 
