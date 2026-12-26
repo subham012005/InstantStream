@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { ShareButton } from "@/components/ShareModal";
 import {
   Play, Info, Search, Bell, ChevronDown,
   Loader2, AlertCircle, X, ChevronRight, Plus,
@@ -92,6 +93,17 @@ function HoverCard({ item, onSelect }: { item: CatalogItem; onSelect: () => void
           <button className="w-9 h-9 flex items-center justify-center rounded-full border border-white/40 hover:border-white transition">
             <ThumbsUp className="w-4 h-4 text-white" />
           </button>
+          {item.id && (
+            <ShareButton
+              type="netflix"
+              id={item.id}
+              title={item.title}
+              poster={item.posterUrl || item.backdropUrl}
+              iconOnly
+              size="sm"
+              variant="netflix"
+            />
+          )}
           <button className="ml-auto w-9 h-9 flex items-center justify-center rounded-full border border-white/40 hover:border-white transition">
             <ChevronDown className="w-4 h-4 text-white" />
           </button>
@@ -233,6 +245,19 @@ export function PosterCard({ item, variant = "default", onSelectMovie }: {
         <div className="absolute bottom-2 left-2 right-2">
           <p className="text-white text-xs font-bold leading-snug drop-shadow truncate">{item.title}</p>
         </div>
+
+        {item.id && (
+          <ShareButton
+            type="netflix"
+            id={item.id}
+            title={item.title}
+            poster={item.posterUrl || item.backdropUrl}
+            iconOnly
+            size="sm"
+            variant="glass"
+            className="absolute top-2 right-2 z-20 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+          />
+        )}
       </motion.div>
 
       {/* Expanded hover card */}

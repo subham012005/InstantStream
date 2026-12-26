@@ -1,9 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Code2, MessageCircle, Mail } from "lucide-react";
 
 export function Footer() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/watch")) {
+    return null;
+  }
+
   return (
     <footer className="w-full bg-[var(--bg-surface)] border-t border-[var(--border)] pt-[64px] pb-[32px]">
       <div className="max-w-[1200px] mx-auto px-4">

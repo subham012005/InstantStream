@@ -6,6 +6,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Loader2, Play, ArrowLeft, Star, Clock, Calendar, Globe, Film, Bookmark, X } from "lucide-react";
 import { isFavorite, toggleFavorite } from '@/lib/player/favorites';
+import { ShareButton } from '@/components/ShareModal';
 
 interface OMDBSearchResult {
   Title: string;
@@ -184,6 +185,18 @@ function MovieCard({ item, onClick, index = 0 }: { item: OMDBSearchResult; onCli
             <Film className="w-8 h-8 text-white/20" />
           </div>
         )}
+
+        {/* Share Button */}
+        <ShareButton
+          type="imdb"
+          id={item.imdbID}
+          title={item.Title}
+          poster={item.Poster && item.Poster !== "N/A" ? item.Poster : undefined}
+          iconOnly
+          size="sm"
+          variant="glass"
+          className="absolute top-2.5 left-2.5 z-20 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200"
+        />
 
         {/* Favorite Bookmark Button */}
         <button
@@ -660,6 +673,20 @@ function MovieSearchContent() {
                 <Bookmark className={`w-5 h-5 ${isDetailFav ? "fill-white" : ""}`} />
                 <span>{isDetailFav ? "In Favorites" : "Add to Favorites"}</span>
               </button>
+
+              <ShareButton
+                type="imdb"
+                id={selectedMovie.imdbID}
+                title={selectedMovie.Title}
+                poster={
+                  selectedMovie.Poster && selectedMovie.Poster !== "N/A"
+                    ? selectedMovie.Poster
+                    : undefined
+                }
+                size="lg"
+                variant="outline"
+                className="!rounded-[4px] px-6 py-3.5 text-base font-bold"
+              />
             </div>
 
             {/* Mini Cast Row */}

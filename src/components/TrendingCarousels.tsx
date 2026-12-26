@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { isFavorite, toggleFavorite } from "@/lib/player/favorites";
 import ContinueWatching from "@/components/ContinueWatching";
+import { ShareButton } from "@/components/ShareModal";
 
 interface MediaCardItem {
   id: string;
@@ -169,6 +170,17 @@ function PosterCard({ item }: { item: MediaCardItem }) {
           </div>
         </Link>
 
+        <ShareButton
+          type="imdb"
+          id={item.id}
+          title={item.title}
+          poster={item.poster || undefined}
+          iconOnly
+          size="sm"
+          variant="glass"
+          className="absolute top-2 left-2 z-10 opacity-90 sm:opacity-0 sm:group-hover/card:opacity-100 transition-opacity"
+        />
+
         <button
           type="button"
           onClick={handleToggleFav}
@@ -263,6 +275,17 @@ function LandscapeCard({ item }: { item: MediaCardItem }) {
             </div>
           </div>
         </Link>
+
+        <ShareButton
+          type="imdb"
+          id={item.id}
+          title={item.title}
+          poster={item.poster || item.backdrop || undefined}
+          iconOnly
+          size="sm"
+          variant="glass"
+          className="absolute top-2.5 left-2.5 z-10 opacity-90 sm:opacity-0 sm:group-hover/card:opacity-100 transition-opacity"
+        />
 
         <button
           type="button"

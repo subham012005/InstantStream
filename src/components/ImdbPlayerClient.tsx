@@ -26,6 +26,7 @@ import type { LandingPageData } from "@/app/landingPagesData";
 import { useSearchParams } from "next/navigation";
 import { saveWatchProgress, getWatchProgress } from "@/lib/player/history";
 import { isFavorite, toggleFavorite } from "@/lib/player/favorites";
+import { ShareButton } from "@/components/ShareModal";
 
 interface MovieMeta {
   title: string;
@@ -944,6 +945,18 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                       )}
                       <span>{isFav ? "Saved" : "Save"}</span>
                     </button>
+
+                    <ShareButton
+                      type="imdb"
+                      id={streamData.imdbId || tmdbId || ""}
+                      title={streamData.movie?.title || streamData.imdbId}
+                      s={streamData.movie?.type === "series" ? selectedSeason : undefined}
+                      e={streamData.movie?.type === "series" ? selectedEpisode : undefined}
+                      poster={streamData.movie?.poster || undefined}
+                      size="lg"
+                      variant="solid"
+                      className="!rounded-xl"
+                    />
                   </div>
 
                   {/* Series Season/Episode Quick Picker */}
@@ -1160,6 +1173,17 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                         )}
                         <span>{isFav ? "Saved" : "Save"}</span>
                       </button>
+                      <ShareButton
+                        type="imdb"
+                        id={streamData.imdbId || tmdbId || ""}
+                        title={streamData.movie?.title || streamData.imdbId}
+                        s={streamData.movie?.type === "series" ? selectedSeason : undefined}
+                        e={streamData.movie?.type === "series" ? selectedEpisode : undefined}
+                        poster={streamData.movie?.poster || undefined}
+                        size="sm"
+                        variant="outline"
+                        className="!rounded-xl min-h-[44px] px-3 bg-[#1b1b20] hover:bg-[#27272d] border-white/10"
+                      />
                       <button
                         type="button"
                         onClick={() => setCinemaMode((prev) => !prev)}

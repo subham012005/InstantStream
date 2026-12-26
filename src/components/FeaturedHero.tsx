@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Play, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { isFavorite, toggleFavorite } from "@/lib/player/favorites";
+import { ShareButton } from "@/components/ShareModal";
 
 interface FeaturedTitle {
   id: string;
@@ -221,6 +222,16 @@ export default function FeaturedHero() {
                 </>
               )}
             </button>
+
+            <ShareButton
+              type="imdb"
+              id={current.id}
+              title={current.title}
+              poster={current.poster}
+              size="lg"
+              variant="outline"
+              className="!rounded-xl"
+            />
           </div>
 
           {/* Minimal Manual Selector */}

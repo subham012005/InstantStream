@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 
 const PLAYER_ROUTES = [
+  "/watch",
   "/imdb-movie-stream-player",
   "/play-direct-video-links",
   "/telegram-video-player",

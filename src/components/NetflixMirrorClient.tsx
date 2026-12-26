@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Hls from "hls.js";
 import {
@@ -29,6 +30,7 @@ import {
 } from "lucide-react";
 import NetflixHomepage, { PosterCard, SkeletonCard } from "./NetflixHomepage";
 import type { CatalogItem } from "@/lib/catalog";
+import { ShareButton } from "@/components/ShareModal";
 
 /* ─────────────────────────────────────────────
    Suggested Movie Card Component
@@ -752,7 +754,11 @@ function NetflixPlayer({
    Main Netflix Mirror Page
 ───────────────────────────────────────────── */
 export default function NetflixMirrorClient() {
-  const [inputId, setInputId] = useState("");
+  const searchParams = useSearchParams();
+  const initialIdParam = searchParams.get("id")?.trim() || "";
+  const autoLoadedRef = useRef(false);
+
+  const [inputId, setInputId] = useState(initialIdParam);
   const [stage, setStage] = useState<"search" | "meta" | "player">("search");
   const [metaLoading, setMetaLoading] = useState(false);
   const [metaError, setMetaError] = useState("");
@@ -769,6 +775,14 @@ export default function NetflixMirrorClient() {
   const [shake, setShake] = useState(false);
 
   const triggerShake = () => { setShake(true); setTimeout(() => setShake(false), 500); };
+
+  useEffect(() => {
+    if (initialIdParam && !autoLoadedRef.current) {
+      autoLoadedRef.current = true;
+      void loadMeta(initialIdParam);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialIdParam]);
 
   /* ── Load metadata ── */
   const loadMeta = async (id = inputId.trim()) => {
@@ -976,6 +990,33 @@ export default function NetflixMirrorClient() {
                   {streamLoading ? "Loading…" : "Play S1 E1"}
                 </button>
               )}
+              <ShareButton
+                type="netflix"
+                id={
+                  meta.isSeries && selectedEpisode
+                    ? selectedEpisode.id
+                    : meta.isSeries && selectedSeason?.episodes?.[0]
+                    ? selectedSeason.episodes[0].id
+                    : meta.seriesId
+                }
+                title={titleToDisplay}
+                seriesId={meta.isSeries ? meta.seriesId : undefined}
+                s={meta.isSeries && selectedSeason ? selectedSeason.season : undefined}
+                e={
+                  meta.isSeries
+                    ? selectedEpisode?.episode ?? selectedSeason?.episodes?.[0]?.episode
+                    : undefined
+                }
+                eptitle={
+                  meta.isSeries
+                    ? selectedEpisode?.title ?? selectedSeason?.episodes?.[0]?.title
+                    : undefined
+                }
+                poster={meta.raw?.poster || meta.raw?.backdrop}
+                size="md"
+                variant="netflix"
+                className="!rounded-lg px-5 py-3"
+              />
             </div>
 
             {/* Meta Info Box */}
@@ -1121,6 +1162,15 @@ export default function NetflixMirrorClient() {
                 {streamLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4 fill-white" />}
                 {streamLoading ? "Fetching stream…" : "Stream Now"}
               </button>
+              <ShareButton
+                type="netflix"
+                id={meta.seriesId}
+                title={meta.title}
+                poster={meta.raw?.poster || meta.raw?.backdrop}
+                size="md"
+                variant="netflix"
+                className="!rounded-xl"
+              />
             </div>
           </div>
         )}
