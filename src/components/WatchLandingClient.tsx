@@ -108,11 +108,8 @@ export default function WatchLandingClient({
       const epQuery = s && e ? `&s=${encodeURIComponent(s)}&e=${encodeURIComponent(e)}` : "";
       return `/imdb-movie-stream-player?id=${encodeURIComponent(cleanId)}${epQuery}&autoplay=1`;
     }
-    if (validType === "netflix") {
-      return `/netflix-mirror?id=${encodeURIComponent(seriesId || cleanId)}`;
-    }
     return `/movie-search?q=${encodeURIComponent(cleanTitle)}`;
-  }, [validType, cleanId, cleanTitle, seriesId, s, e]);
+  }, [validType, cleanId, cleanTitle, s, e]);
 
   useEffect(() => {
     if (!isValid || !deepLink || autoLaunchedRef.current) return;
@@ -436,9 +433,7 @@ export default function WatchLandingClient({
                     className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[46px] rounded-2xl bg-white/[0.05] hover:bg-white/[0.11] border border-white/10 text-white/90 hover:text-white font-semibold text-sm transition-colors"
                   >
                     <Globe className="w-4 h-4 text-[#e63b2e]" />
-                    <span>
-                      {validType === "prime" ? "Search on Website" : "Watch on Website (Browser)"}
-                    </span>
+                    <span>Watch on Website (Browser)</span>
                   </Link>
                 </div>
 
