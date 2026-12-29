@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Loader2, Play, ArrowLeft, Star, Clock, Calendar, Globe, Film, Bookmark, X } from "lucide-react";
 import { isFavorite, toggleFavorite } from '@/lib/player/favorites';
 import { ShareButton } from '@/components/ShareModal';
+import FeaturedHero from '@/components/FeaturedHero';
 
 interface OMDBSearchResult {
   Title: string;
@@ -158,11 +159,9 @@ function MovieCard({ item, onClick, index = 0 }: { item: OMDBSearchResult; onCli
     <motion.div
       role="button"
       tabIndex={0}
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.05 }}
-      whileHover={{ y: -5 }}
-      whileTap={{ scale: 0.98 }}
+      transition={{ duration: 0.25, delay: Math.min(index, 10) * 0.02 }}
       onClick={onClick}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -170,21 +169,31 @@ function MovieCard({ item, onClick, index = 0 }: { item: OMDBSearchResult; onCli
           onClick();
         }
       }}
-      className="flex flex-col text-left group relative cursor-pointer"
+      className="group/card flex flex-col text-left relative cursor-pointer"
     >
-      <div className="w-full aspect-[2/3] bg-[var(--bg-elevated)] rounded-[14px] overflow-hidden relative shadow-lg shadow-black/20 border border-white/5 transition-all duration-500 group-hover:shadow-[var(--accent)]/20 group-hover:shadow-2xl group-hover:border-white/10">
+      <div className="w-full aspect-[2/3] bg-[var(--bg-surface)] rounded-[14px] overflow-hidden relative border border-[var(--border)] group-hover/card:border-white/30 transition-all duration-300 fx-press">
         {item.Poster && item.Poster !== 'N/A' ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={item.Poster}
             alt={item.Title}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            loading="lazy"
+            className="w-full h-full object-cover transition-transform duration-300 group-hover/card:scale-105"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[var(--bg-elevated)] to-[var(--bg-surface)]">
-            <Film className="w-8 h-8 text-white/20" />
+          <div className="w-full h-full flex items-center justify-center bg-[var(--bg-elevated)]">
+            <Film className="w-8 h-8 text-[var(--text-muted)]" />
           </div>
         )}
+
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+
+        {/* Center White Play Circle on Hover */}
+        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-opacity duration-200 pointer-events-none">
+          <div className="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow-lg">
+            <Play className="w-5 h-5 fill-current ml-0.5" />
+          </div>
+        </div>
 
         {/* Share Button */}
         <ShareButton
@@ -195,7 +204,7 @@ function MovieCard({ item, onClick, index = 0 }: { item: OMDBSearchResult; onCli
           iconOnly
           size="sm"
           variant="glass"
-          className="absolute top-2.5 left-2.5 z-20 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-200"
+          className="absolute top-2.5 left-2.5 z-20 opacity-90 sm:opacity-0 sm:group-hover/card:opacity-100 transition-opacity duration-200"
         />
 
         {/* Favorite Bookmark Button */}
@@ -203,32 +212,27 @@ function MovieCard({ item, onClick, index = 0 }: { item: OMDBSearchResult; onCli
           type="button"
           onClick={handleToggleFav}
           aria-label={fav ? "Remove from favorites" : "Add to favorites"}
-          className={`absolute top-2.5 right-2.5 z-20 p-2 rounded-full backdrop-blur-md transition-all duration-200 cursor-pointer ${
+          className={`absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md transition-all duration-200 cursor-pointer ${
             fav
-              ? "bg-[var(--accent)] text-white shadow-lg shadow-[var(--accent)]/40 scale-100 opacity-100"
-              : "bg-black/60 text-white/80 hover:text-white hover:bg-black/90 opacity-0 group-hover:opacity-100"
+              ? "bg-[var(--accent)] text-white opacity-100"
+              : "bg-black/65 text-white/80 hover:text-white opacity-90 sm:opacity-0 sm:group-hover/card:opacity-100"
           }`}
         >
           <Bookmark className={`w-3.5 h-3.5 ${fav ? "fill-white" : ""}`} />
         </button>
-        
-        {/* Glassmorphic Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-4">
-          <div className="translate-y-4 group-hover:translate-y-0 transition-transform duration-500 flex justify-between items-end">
-            <div className="flex flex-col gap-1">
-               <span className="text-white font-bold text-xs bg-white/20 backdrop-blur-md px-2 py-0.5 rounded w-fit">{item.Year}</span>
-               <span className="text-white/80 font-bold text-[10px] uppercase tracking-wider">{item.Type}</span>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-[var(--accent)]/90 backdrop-blur-sm flex items-center justify-center shadow-[0_0_15px_rgba(229,9,20,0.5)]">
-              <Play className="w-4 h-4 text-white fill-white ml-0.5" />
-            </div>
+
+        {/* Bottom Title & Metadata inside card */}
+        <div className="absolute bottom-0 inset-x-0 p-3">
+          <h3 className="font-[family-name:var(--font-sora)] font-semibold text-xs sm:text-sm text-white truncate">
+            {item.Title}
+          </h3>
+          <div className="flex items-center justify-between text-[11px] text-white/75 mt-0.5">
+            <span>{item.Year && item.Year !== 'N/A' ? item.Year : (item.Type === 'series' ? 'Series' : 'Movie')}</span>
+            <span className="uppercase tracking-wider text-[10px] text-white/60">
+              {item.Type === 'series' ? 'TV' : 'Movie'}
+            </span>
           </div>
         </div>
-      </div>
-      <div className="mt-3 flex flex-col px-1">
-        <h3 className="font-[family-name:var(--font-sora)] font-semibold text-[15px] leading-tight text-[var(--text-primary)] truncate w-full group-hover:text-[var(--accent)] transition-colors">
-          {item.Title}
-        </h3>
       </div>
     </motion.div>
   );
@@ -284,12 +288,66 @@ function MovieSearchContent() {
     setIsDetailFav(updated);
   };
 
-  // Auto-search whenever the URL 'q' or 'genre' parameter changes
+  // Auto-search whenever the URL 'q', 'genre', 'provider', or 'type' parameter changes
   useEffect(() => {
     const q = searchParams?.get('q');
     const genre = searchParams?.get('genre');
+    const provider = searchParams?.get('provider');
+    const typeParam = searchParams?.get('type');
 
-    if (q) {
+    if (provider) {
+      setQuery('');
+      setActiveGenre("Trending");
+      const doProviderFetch = async () => {
+        setLoadingSearch(true);
+        setErrorSearch(null);
+        setResults([]);
+        setCorrectedQuery(null);
+        setSelectedMovie(null);
+        setErrorDetails(null);
+        try {
+          const discRes = await fetch('/api/discovery');
+          if (discRes.ok) {
+            const disc = await discRes.json();
+            if (!disc?.fallback) {
+              const matchedRow = (disc.platformRows || []).find(
+                (r: any) => String(r.providerId) === String(provider)
+              );
+              const rawPool = matchedRow?.items?.length
+                ? matchedRow.items
+                : (disc.platformRows || []).flatMap((r: any) => r.items || []);
+              const mapped: OMDBSearchResult[] = rawPool.map((m: any) => ({
+                Title: m.title,
+                Year: m.year || 'N/A',
+                imdbID: String(m.id),
+                Type: m.type === 'series' ? 'series' : 'movie',
+                Poster: m.poster || 'N/A',
+              }));
+              const unique = mapped.filter((item, idx, arr) => idx === arr.findIndex((x) => x.imdbID === item.imdbID));
+              if (unique.length > 0) {
+                setResults(unique);
+                return;
+              }
+            }
+          }
+          const fetched = await Promise.all(
+            DEFAULT_IMDB_IDS.map(async (id) => {
+              try {
+                return await fetchMovieByIdFast(id);
+              } catch {
+                return null;
+              }
+            })
+          );
+          setResults(fetched.filter(Boolean) as OMDBSearchResult[]);
+        } catch {
+          setErrorSearch('An error occurred loading provider titles.');
+        } finally {
+          setLoadingSearch(false);
+        }
+      };
+      doProviderFetch();
+    } else if (q) {
       setQuery(q);
       setActiveGenre("Trending");
       const doSearch = async () => {
@@ -363,8 +421,8 @@ function MovieSearchContent() {
         }
       };
       doGenreFetch();
-    } else if (searchParams?.get('type') === 'series' || searchParams?.get('type') === 'movie') {
-      const targetType = searchParams.get('type') === 'series' ? 'series' : 'movie';
+    } else if (typeParam === 'series' || typeParam === 'movie') {
+      const targetType = typeParam === 'series' ? 'series' : 'movie';
       setQuery('');
       setActiveGenre(targetType === 'series' ? 'Series' : 'Movies');
       const doTypeFetch = async () => {
@@ -723,33 +781,86 @@ function MovieSearchContent() {
   }
 
   // 3. Render Search Matrix Layout
+  const currentType = searchParams?.get('type');
+  const providerTitle = searchParams?.get('title');
+  const heroMode: "all" | "movie" | "series" =
+    currentType === 'series' ? 'series' : currentType === 'movie' ? 'movie' : 'all';
+
   const pageTitle =
-    searchParams?.get('q')
+    providerTitle
+      ? providerTitle
+      : searchParams?.get('q')
       ? `Results for "${searchParams.get('q')}"`
-      : searchParams?.get('type') === 'series'
-      ? 'Series'
-      : searchParams?.get('type') === 'movie'
-      ? 'Movies'
+      : currentType === 'series'
+      ? 'Top TV Shows & Series'
+      : currentType === 'movie'
+      ? 'Top Movies'
       : searchParams?.get('genre')
       ? `${searchParams.get('genre')} Movies`
       : 'Browse Catalog';
 
   return (
-    <main className="min-h-screen bg-[var(--bg-base)] pt-24 pb-16">
-      <div className="max-w-[1320px] mx-auto px-4 md:px-8 mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl sm:text-3xl font-[family-name:var(--font-sora)] font-bold tracking-tight text-[var(--text-primary)]">
+    <main className="relative min-h-screen bg-[var(--bg-base)] pb-16">
+      {/* Subtle ambient hero tint wash */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[75vh] transition-colors duration-[600ms] ease-in-out"
+        style={{
+          background: "linear-gradient(180deg, var(--home-hero-chrome-bg) 0%, transparent 100%)",
+        }}
+      />
+
+      {/* Full-Bleed Hero matching top Movies or Series */}
+      <FeaturedHero mode={heroMode} />
+
+      {/* Catalog Controls Bar */}
+      <div className="relative z-10 w-full px-4 sm:px-8 lg:px-14 pt-6 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h2 className="text-2xl sm:text-3xl font-[family-name:var(--font-sora)] font-bold tracking-tight text-[var(--text-primary)]">
           {pageTitle}
-        </h1>
+        </h2>
+
+        {/* Inline Catalog Search */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (query.trim()) {
+              router.push(`/movie-search?q=${encodeURIComponent(query.trim())}`);
+            }
+          }}
+          className="flex items-center gap-2 w-full sm:w-80 px-3.5 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border)] focus-within:border-[var(--accent)] transition-colors"
+        >
+          <Search className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search movies or series..."
+            className="w-full bg-transparent border-none outline-none ring-0 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] p-0"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                router.push(currentType ? `/movie-search?type=${currentType}` : '/movie-search');
+              }}
+              aria-label="Clear search"
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </form>
       </div>
 
-      <div className="max-w-[1320px] mx-auto px-4 md:px-8">
+      <div className="relative z-10 w-full px-4 sm:px-8 lg:px-14">
 
         {/* Skeleton Loaders — searching */}
         {loadingSearch && (
           <div className="animate-pulse">
             <p className="text-[var(--text-muted)] text-[14px] mb-[16px] font-[family-name:var(--font-dm-sans)]">Finding cinematic gems...</p>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-[16px]">
-              {Array.from({ length: 8 }).map((_, i) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+              {Array.from({ length: 12 }).map((_, i) => (
                 <div key={i} className="flex flex-col">
                   <div className="w-full aspect-[2/3] rounded-[14px] bg-white/5 border border-white/5 shadow-inner" />
                   <div className="h-[14px] w-[80%] rounded-[6px] mt-[12px] bg-white/5" />
@@ -764,7 +875,7 @@ function MovieSearchContent() {
         {loadingDefault && !loadingSearch && results.length === 0 && (
           <div className="animate-pulse">
             <p className="text-[var(--text-muted)] text-[14px] mb-[16px] font-[family-name:var(--font-dm-sans)]">Curating masterpieces...</p>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-[16px]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
               {Array.from({ length: 12 }).map((_, i) => (
                 <div key={i} className="flex flex-col">
                   <div className="w-full aspect-[2/3] rounded-[14px] bg-white/5 border border-white/5 shadow-inner" />
@@ -794,13 +905,13 @@ function MovieSearchContent() {
               <p className="font-[family-name:var(--font-dm-sans)] text-[13px] text-[var(--text-muted)] mb-6">
                 Results for &ldquo;<span className="text-[var(--text-secondary)]">{query}</span>&rdquo;
               </p>
-            ) : activeGenre !== "Trending" ? (
+            ) : activeGenre !== "Trending" && activeGenre !== "Movies" && activeGenre !== "Series" ? (
               <p className="font-[family-name:var(--font-dm-sans)] text-[13px] text-[var(--text-muted)] mb-6">
                 Popular <span className="text-[var(--text-secondary)] font-bold">{activeGenre}</span> Movies
               </p>
             ) : null}
 
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-[16px]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
               <AnimatePresence>
                 {results.map((item, index) => (
                   <MovieCard key={item.imdbID} item={item} index={index} onClick={() => fetchDetails(item.imdbID)} />
@@ -816,7 +927,7 @@ function MovieSearchContent() {
             <p className="font-[family-name:var(--font-dm-sans)] text-[13px] text-[var(--text-muted)] mb-6">
               {errorSearch ? '' : '🔥 Trending Now'}
             </p>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-[16px]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
               <AnimatePresence>
                 {defaultMovies.map((item, index) => (
                   <MovieCard key={item.imdbID} item={item} index={index} onClick={() => fetchDetails(item.imdbID)} />

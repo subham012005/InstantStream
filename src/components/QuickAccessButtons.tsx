@@ -6,7 +6,7 @@ import { Heart, Send, Smartphone, ArrowRight } from "lucide-react";
 
 export default function QuickAccessButtons() {
   return (
-    <section aria-label="Platforms and App Access" className="w-full max-w-[1320px] mx-auto px-4 md:px-8 my-10">
+    <section aria-label="Platforms and App Access" className="w-full px-4 sm:px-8 lg:px-14 my-10">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
         <div>
           <h2 className="font-[family-name:var(--font-sora)] font-bold text-xl md:text-2xl text-[var(--text-primary)]">
@@ -94,7 +94,7 @@ export default function QuickAccessButtons() {
           <Link
             href="/android"
             prefetch={false}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--border)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] rounded-full bg-[var(--bg-elevated)] hover:bg-[var(--border)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] transition-colors fx-press"
           >
             <Smartphone className="w-4 h-4 text-[var(--accent)]" />
             <span>Get Android App</span>
@@ -103,7 +103,7 @@ export default function QuickAccessButtons() {
             href="https://ko-fi.com/fluxplays"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--border)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] rounded-full bg-[var(--bg-elevated)] hover:bg-[var(--border)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] transition-colors fx-press"
           >
             <Heart className="w-4 h-4 text-[var(--accent)] fill-current" />
             <span>Support on Ko-fi</span>

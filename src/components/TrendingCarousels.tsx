@@ -124,7 +124,7 @@ function PosterCard({ item }: { item: MediaCardItem }) {
 
   return (
     <div className="group/card shrink-0 w-[146px] sm:w-[172px] md:w-[192px] snap-start flex flex-col">
-      <div className="relative aspect-[2/3] rounded-xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border)] group-hover/card:border-[var(--accent)]/70 transition-all duration-200">
+      <div className="relative aspect-[2/3] rounded-[14px] overflow-hidden bg-[var(--bg-surface)] border border-[var(--border)] group-hover/card:border-white/30 transition-all duration-300 fx-press">
         <Link
           href={`/imdb-movie-stream-player?id=${encodeURIComponent(item.id)}`}
           prefetch={false}
@@ -149,7 +149,7 @@ function PosterCard({ item }: { item: MediaCardItem }) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
 
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-opacity duration-200">
-            <div className="w-11 h-11 rounded-full bg-[var(--accent)] text-white flex items-center justify-center shadow-lg">
+            <div className="w-11 h-11 rounded-full bg-white text-black flex items-center justify-center shadow-lg">
               <Play className="w-5 h-5 fill-current ml-0.5" />
             </div>
           </div>
@@ -224,8 +224,8 @@ function LandscapeCard({ item }: { item: MediaCardItem }) {
   };
 
   return (
-    <div className="group/card shrink-0 w-[260px] sm:w-[300px] md:w-[320px] snap-start flex flex-col">
-      <div className="relative aspect-[16/9] rounded-xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border)] group-hover/card:border-[var(--accent)]/70 transition-all duration-200">
+    <div className="group/card shrink-0 w-[260px] sm:w-[300px] md:w-[340px] snap-start flex flex-col">
+      <div className="relative aspect-[16/9] rounded-[14px] overflow-hidden bg-[var(--bg-surface)] border border-[var(--border)] group-hover/card:border-white/30 transition-all duration-300 fx-press">
         <Link
           href={`/imdb-movie-stream-player?id=${encodeURIComponent(item.id)}`}
           prefetch={false}
@@ -328,8 +328,8 @@ function HorizontalRow({
   };
 
   return (
-    <div>
-      <div className="px-4 md:px-8 mb-3.5 flex items-center justify-between gap-4">
+    <div className="px-4 sm:px-8 lg:px-14">
+      <div className="mb-3.5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 min-w-0">
           {icon}
           <h3 className="font-[family-name:var(--font-sora)] font-bold text-lg md:text-xl text-[var(--text-primary)] tracking-tight truncate">
@@ -380,7 +380,7 @@ function HorizontalRow({
           }
         }}
         aria-label={`${title} collection`}
-        className="flex gap-3.5 md:gap-4 overflow-x-auto scrollbar-hide px-4 md:px-8 pb-2 snap-x snap-mandatory focus:outline-none"
+        className="flex gap-3.5 md:gap-4 overflow-x-auto scrollbar-hide pb-2 snap-x snap-mandatory focus:outline-none"
       >
         {items.map((item) =>
           variant === "landscape" ? (
@@ -545,74 +545,10 @@ export default function TrendingCarousels() {
   const showPlatformRows = (mediaFilter === "all" || mediaFilter === "movie") && platformRows.length > 0;
 
   return (
-    <section className="w-full max-w-[1320px] mx-auto pt-2 pb-10 space-y-10">
-      {/* Unified Discovery Controls Header */}
-      <div className="px-4 md:px-8 flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 className="font-[family-name:var(--font-sora)] font-bold text-xl md:text-2xl text-[var(--text-primary)] tracking-tight">
-              Movies &amp; Series
-            </h2>
-
-            <div
-              role="group"
-              aria-label="Filter by media type"
-              className="inline-flex items-center p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border)]"
-            >
-              {(
-                [
-                  { id: "all", label: "All" },
-                  { id: "movie", label: "Movies" },
-                  { id: "series", label: "Series" },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  aria-pressed={mediaFilter === tab.id}
-                  onClick={() => setMediaFilter(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                    mediaFilter === tab.id
-                      ? "bg-[var(--accent)] text-white"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleSurpriseMe}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--border)] border border-[var(--border)] text-[var(--text-primary)] text-xs font-semibold transition-colors cursor-pointer"
-            >
-              <Shuffle className="w-3.5 h-3.5 text-[var(--accent)]" />
-              <span>Surprise Me</span>
-            </button>
-
-            <Link
-              href={
-                mediaFilter === "series"
-                  ? "/movie-search?type=series"
-                  : mediaFilter === "movie"
-                  ? "/movie-search?type=movie"
-                  : "/movie-search"
-              }
-              prefetch={false}
-              className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors px-2"
-            >
-              View all →
-            </Link>
-          </div>
-        </div>
-      </div>
-
+    <section className="w-full pt-4 pb-10 space-y-10">
       {/* Loading Skeletons */}
       {loading && (
-        <div className="flex gap-3.5 px-4 md:px-8 overflow-hidden">
+        <div className="flex gap-3.5 overflow-hidden px-4 sm:px-8 lg:px-14">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="shrink-0 w-[146px] sm:w-[172px] md:w-[192px]">
               <div className="aspect-[2/3] rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] animate-pulse" />
@@ -629,7 +565,7 @@ export default function TrendingCarousels() {
           <React.Fragment key={`platform-${row.providerId}`}>
             <HorizontalRow
               title={row.title}
-              viewMoreHref={`/movie-search?q=${encodeURIComponent(row.title)}`}
+              viewMoreHref={`/movie-search?type=${row.media}&provider=${row.providerId}&title=${encodeURIComponent(row.title)}`}
               items={row.items}
               variant="landscape"
             />
@@ -663,7 +599,7 @@ export default function TrendingCarousels() {
         ))}
 
       {!loading && remainingCatalogCount > 0 && !showAllCatalogs && (
-        <div className="px-4 md:px-8 flex justify-center pt-2">
+        <div className="px-4 sm:px-8 lg:px-14 flex justify-center pt-2">
           <button
             type="button"
             onClick={() => setShowAllCatalogs(true)}

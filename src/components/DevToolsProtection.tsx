@@ -8,6 +8,9 @@ export default function DevToolsProtection() {
   const isInitialized = useRef(false);
 
   useEffect(() => {
+    // ── Skip detection in local development ─────────────────────────────────
+    if (process.env.NODE_ENV === "development") return;
+
     // ── Owner backdoor ──────────────────────────────────────────────────────
     try {
       Object.defineProperty(window, "ownerbypass", {

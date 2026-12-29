@@ -25,10 +25,52 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <>
-      <main className="relative bg-[var(--bg-base)] min-h-screen">
+      <main className="relative min-h-screen bg-[var(--bg-base)]">
+        {/* Subtle ambient hero tint wash at the top of the page */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[75vh] transition-colors duration-[600ms] ease-in-out"
+          style={{
+            background: "linear-gradient(180deg, var(--home-hero-chrome-bg) 0%, transparent 100%)",
+          }}
+        />
 
         {/* SECTION 1: FULL-BLEED FEATURED HERO */}
         <FeaturedHero />
+
+        {/* MOBILE CATEGORY PILLS (BELOW HERO) */}
+        <div className="lg:hidden w-full px-4 pt-3 pb-1 overflow-x-auto scrollbar-hide">
+          <div className="flex items-center gap-2 w-max">
+            <Link
+              href="/movie-search?type=movie"
+              prefetch={false}
+              className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] whitespace-nowrap fx-press"
+            >
+              Movies
+            </Link>
+            <Link
+              href="/movie-search?type=series"
+              prefetch={false}
+              className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] whitespace-nowrap fx-press"
+            >
+              TV Shows
+            </Link>
+            <Link
+              href="/tools"
+              prefetch={false}
+              className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-primary)] whitespace-nowrap fx-press"
+            >
+              Tools &amp; Players
+            </Link>
+            <Link
+              href="/android"
+              prefetch={false}
+              className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[var(--accent)]/15 border border-[var(--accent)]/30 text-[var(--accent)] whitespace-nowrap fx-press"
+            >
+              Android App
+            </Link>
+          </div>
+        </div>
 
         {/* SECTION: DISCOVERY COLLECTIONS + CONTINUE WATCHING BELOW FIRST ROW */}
         <TrendingCarousels />

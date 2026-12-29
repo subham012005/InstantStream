@@ -32,9 +32,9 @@ export default function AndroidAppBanner() {
   return (
     <section
       aria-label="FluxPlays Android App"
-      className="px-4 md:px-8 max-w-[1320px] mx-auto w-full my-6"
+      className="px-4 sm:px-8 lg:px-14 w-full my-6"
     >
-      <div className="relative rounded-2xl bg-[var(--bg-surface)] border border-[var(--border)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pr-12">
+      <div className="relative rounded-2xl bg-[var(--bg-surface)]/90 backdrop-blur-md border border-[var(--border)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pr-12 shadow-sm">
         <button
           type="button"
           onClick={handleDismiss}
@@ -67,14 +67,14 @@ export default function AndroidAppBanner() {
           <Link
             href="/android"
             prefetch={false}
-            className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-xl bg-[var(--bg-elevated)] hover:bg-[var(--border)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] transition-colors"
+            className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-full bg-[var(--bg-elevated)] hover:bg-[var(--border)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] transition-colors fx-press"
           >
             App Details
           </Link>
           <a
             href="https://expo.dev/artifacts/eas/UhnSlNFkjj9OW06atxVVicaWRiXhl-uccUp1t4Db3cg.apk"
             download="FluxPlays.apk"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold transition-colors fx-press"
           >
             <Download className="w-4 h-4" />
             <span>Download APK</span>

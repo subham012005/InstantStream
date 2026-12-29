@@ -21,9 +21,11 @@ import {
   Maximize,
   Moon,
   Sun,
+  Server,
+  X,
 } from "lucide-react";
 import type { LandingPageData } from "@/app/landingPagesData";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { saveWatchProgress, getWatchProgress } from "@/lib/player/history";
 import { isFavorite, toggleFavorite } from "@/lib/player/favorites";
 import { ShareButton } from "@/components/ShareModal";
@@ -64,6 +66,7 @@ const IMDbYellow = "#F5C518";
 
 export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const initialId = searchParams.get("id");
   const initialSeasonParam = parseInt(searchParams.get("s") || "", 10);
   const initialEpisodeParam = parseInt(searchParams.get("e") || "", 10);
@@ -104,10 +107,18 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
   const [isFav, setIsFav] = useState<boolean>(false);
   const [cinemaMode, setCinemaMode] = useState<boolean>(false);
   const [theaterMode, setTheaterMode] = useState<boolean>(true);
+  const [serverDrawerOpen, setServerDrawerOpen] = useState<boolean>(false);
   const [iframeLoading, setIframeLoading] = useState<boolean>(true);
   const [iframeError, setIframeError] = useState<boolean>(false);
   const [iframeRetryCount, setIframeRetryCount] = useState<number>(0);
   const [iframeReloadKey, setIframeReloadKey] = useState<number>(0);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("fluxplays_player_state", { detail: { playing: isPlaying } }));
+    return () => {
+      window.dispatchEvent(new CustomEvent("fluxplays_player_state", { detail: { playing: false } }));
+    };
+  }, [isPlaying]);
 
   useEffect(() => {
     const favId = streamData?.imdbId || tmdbId;
@@ -1058,7 +1069,7 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
             className="min-h-screen min-h-[100dvh] bg-[#060608] text-white"
             style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
           >
-            <div className="w-full relative z-10 pt-14 md:pt-[60px] pb-16 font-sans">
+            <div className="w-full relative z-10 pb-16 font-sans">
               {cinemaMode && (
                 <div
                   onClick={() => setCinemaMode(false)}
@@ -1067,21 +1078,131 @@ export default function ImdbPlayerClient({ data }: { data: LandingPageData }) {
                 />
               )}
 
-              {/* 1. Dominant Full-Stage Video Player (Highly responsive across mobile & desktop) */}
-              <div
-                className={`w-full mx-auto transition-all duration-200 ${
-                  theaterMode ? "max-w-none px-0" : "max-w-[1280px] px-0 sm:px-6 md:px-8"
-                }`}
-              >
+              {/* 1. Full-Screen Stage Video Player */}
+              <div className="w-full mx-auto">
                 <div className={`w-full relative bg-black ${cinemaMode ? "z-[60]" : ""}`}>
                   <div
                     ref={playerRef}
-                    className={`relative z-10 w-full bg-black overflow-hidden border-y sm:border border-white/10 shadow-2xl group/player ${
-                      theaterMode
-                        ? "aspect-video sm:aspect-auto sm:h-[calc(100dvh-116px)] sm:min-h-[460px] max-h-[88dvh] rounded-none"
-                        : "aspect-video sm:rounded-2xl"
-                    }`}
+                    className="relative z-10 w-full h-[100dvh] bg-black overflow-hidden group/player"
                   >
+                    {/* Top-Left Exit / Back Pill */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (window.history.length > 1) {
+                          router.back();
+                        } else {
+                          router.push("/");
+                        }
+                      }}
+                      aria-label="Exit fullscreen player"
+                      className="absolute top-4 left-4 z-30 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-black/55 hover:bg-black/85 backdrop-blur-md border border-white/15 text-xs font-semibold text-white/90 hover:text-white opacity-70 hover:opacity-100 transition-all cursor-pointer fx-press"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Back</span>
+                    </button>
+
+                    {/* Right-Side Auto-Hiding Server Selector Tab & Slide-Out Drawer */}
+                    <div className="absolute right-0 top-1/2 -translate-y-1/2 z-30 flex items-center">
+                      {!serverDrawerOpen && (
+                        <button
+                          type="button"
+                          onClick={() => setServerDrawerOpen(true)}
+                          aria-label="Open server selector"
+                          className="flex items-center gap-1.5 pl-3 pr-2.5 py-2.5 rounded-l-full bg-black/60 hover:bg-black/90 backdrop-blur-md border border-r-0 border-white/15 text-xs font-bold text-white/85 hover:text-white opacity-65 hover:opacity-100 transition-all shadow-lg cursor-pointer fx-press"
+                        >
+                          <Server className="w-3.5 h-3.5 text-[var(--accent)]" />
+                          <span>S{selectedServerId.replace("server", "")}</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <AnimatePresence>
+                      {serverDrawerOpen && (
+                        <>
+                          <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => setServerDrawerOpen(false)}
+                            className="absolute inset-0 z-30 bg-black/35"
+                          />
+                          <motion.div
+                            initial={{ x: "100%" }}
+                            animate={{ x: 0 }}
+                            exit={{ x: "100%" }}
+                            transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+                            className="absolute top-1/2 -translate-y-1/2 right-3 z-40 w-64 rounded-2xl bg-[#111114]/95 backdrop-blur-xl border border-white/15 shadow-2xl p-3.5 flex flex-col gap-2"
+                          >
+                            <div className="flex items-center justify-between pb-1.5 border-b border-white/10">
+                              <span className="text-xs font-bold uppercase tracking-wider text-white/75 flex items-center gap-1.5">
+                                <Server className="w-3.5 h-3.5 text-[var(--accent)]" />
+                                Select Server
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setServerDrawerOpen(false)}
+                                aria-label="Close server selector"
+                                className="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-white/70 hover:text-white cursor-pointer"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+
+                            {tmdbId && !adminConfig?.disabledServers?.["server1"] && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  playThirdPartyServer("server1");
+                                  setServerDrawerOpen(false);
+                                }}
+                                className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer fx-press ${
+                                  selectedServerId === "server1"
+                                    ? "bg-white text-black"
+                                    : "bg-white/5 hover:bg-white/15 text-white"
+                                }`}
+                              >
+                                Server 1 · HD / Multi
+                              </button>
+                            )}
+
+                            {alternatePlayerUrl && !adminConfig?.disabledServers?.["server2"] && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  playThirdPartyServer("server2");
+                                  setServerDrawerOpen(false);
+                                }}
+                                className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer fx-press ${
+                                  selectedServerId === "server2"
+                                    ? "bg-white text-black"
+                                    : "bg-white/5 hover:bg-white/15 text-white"
+                                }`}
+                              >
+                                Server 2 · Backup
+                              </button>
+                            )}
+
+                            {streamData?.playerUrl && !adminConfig?.disabledServers?.["server3"] && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  playThirdPartyServer("server3");
+                                  setServerDrawerOpen(false);
+                                }}
+                                className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer fx-press ${
+                                  selectedServerId === "server3"
+                                    ? "bg-white text-black"
+                                    : "bg-white/5 hover:bg-white/15 text-white"
+                                }`}
+                              >
+                                Server 3 · Fast
+                              </button>
+                            )}
+                          </motion.div>
+                        </>
+                      )}
+                    </AnimatePresence>
                                           <div className="relative w-full h-full">
                         {iframeLoading && !iframeError && (
                           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/90 pointer-events-none gap-2">
