@@ -56,9 +56,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const blogPages: MetadataRoute.Sitemap = allArticles.map((article) => {
     // Verified article update dates
-    const articleDate = article.slug === "does-netflix-use-nextjs" 
-      ? new Date("2026-07-13") 
-      : new Date("2026-05-27");
+    const articleDate =
+      article.slug === "how-to-play-and-watch-movies-for-free-online"
+        ? new Date("2026-12-29")
+        : article.slug === "does-netflix-use-nextjs"
+        ? new Date("2026-07-13")
+        : new Date("2026-05-27");
     return {
       url: `${baseUrl}/blog/${article.slug}`,
       lastModified: articleDate,

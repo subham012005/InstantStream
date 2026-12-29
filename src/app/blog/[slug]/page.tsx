@@ -20,6 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: article.metaTitle,
     description: article.metaDescription,
+    keywords: article.keywords,
     alternates: { canonical: `https://fluxplays.live/blog/${slug}` },
     openGraph: {
       title: article.metaTitle,
@@ -58,6 +59,25 @@ export default async function ArticlePage({ params }: Props) {
     <div className="min-h-screen bg-surface">
       {/* Structured data */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
+      {article.faqs && article.faqs.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: article.faqs.map((faq) => ({
+                "@type": "Question",
+                name: faq.question,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: faq.answer,
+                },
+              })),
+            }),
+          }}
+        />
+      )}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
@@ -158,6 +178,30 @@ export default async function ArticlePage({ params }: Props) {
           <h2 className="font-semibold text-on-surface mb-2">Conclusion</h2>
           <p className="text-on-surface-variant text-sm leading-relaxed">{article.conclusion}</p>
         </div>
+
+        {/* FAQs */}
+        {article.faqs && article.faqs.length > 0 && (
+          <section className="mt-12">
+            <h2 className="font-headline-md text-on-surface text-xl mb-5">
+              Frequently Asked Questions
+            </h2>
+            <div className="space-y-4">
+              {article.faqs.map((faq, idx) => (
+                <div
+                  key={idx}
+                  className="p-5 rounded-2xl bg-surface-container-highest/30 border border-black/5 dark:border-white/5"
+                >
+                  <h3 className="font-semibold text-on-surface text-sm sm:text-base mb-1.5">
+                    {faq.question}
+                  </h3>
+                  <p className="text-on-surface-variant text-sm leading-relaxed">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* CTA */}
         <div className="mt-12 glass-panel rounded-2xl p-8 text-center border border-black/5">
