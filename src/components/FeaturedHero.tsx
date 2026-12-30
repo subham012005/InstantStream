@@ -38,7 +38,7 @@ const FEATURED_SEED: FeaturedTitle[] = [
     type: "movie",
     rating: "8.8",
     overview: "A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into the mind of a CEO.",
-    poster: "https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX500.jpg",
+    poster: "https://wsrv.nl/?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw%40%40._V1_SX500.jpg&output=webp&q=65&w=500&n=-1",
     chromeTint: "#131922",
   },
   {
@@ -48,7 +48,7 @@ const FEATURED_SEED: FeaturedTitle[] = [
     type: "movie",
     rating: "8.7",
     overview: "When Earth becomes uninhabitable in the future, a farmer and ex-NASA pilot is tasked to pilot a spacecraft along with a team of researchers to find a new planet.",
-    poster: "https://m.media-amazon.com/images/M/MV5BYzdjMDAxZGItMjI2My00ODA1LTlkNzItOWFjMDU5ZDJlYWY3XkEyXkFqcGc@._V1_SX500.jpg",
+    poster: "https://wsrv.nl/?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BYzdjMDAxZGItMjI2My00ODA1LTlkNzItOWFjMDU5ZDJlYWY3XkEyXkFqcGc%40._V1_SX500.jpg&output=webp&q=65&w=500&n=-1",
     chromeTint: "#1b1712",
   },
   {
@@ -58,7 +58,7 @@ const FEATURED_SEED: FeaturedTitle[] = [
     type: "series",
     rating: "9.5",
     overview: "A chemistry teacher diagnosed with inoperable lung cancer turns to manufacturing and selling methamphetamine with a former student.",
-    poster: "https://m.media-amazon.com/images/M/MV5BMzU5ZGYzNmQtMTdhYy00OGRiLTg0NmQtYjVjNzliZTg1ZGE4XkEyXkFqcGc@._V1_SX500.jpg",
+    poster: "https://wsrv.nl/?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BMzU5ZGYzNmQtMTdhYy00OGRiLTg0NmQtYjVjNzliZTg1ZGE4XkEyXkFqcGc%40._V1_SX500.jpg&output=webp&q=65&w=500&n=-1",
     chromeTint: "#141b15",
   },
   {
@@ -68,7 +68,7 @@ const FEATURED_SEED: FeaturedTitle[] = [
     type: "movie",
     rating: "8.5",
     overview: "Paul Atreides unites with the Fremen while on a warpath of revenge against the conspirators who destroyed his family.",
-    poster: "https://m.media-amazon.com/images/M/MV5BNTc0YmQxMjEtODI5MC00NjFiLTlkMWUtOGQ5NjFmYWUyZGZhXkEyXkFqcGc@._V1_SX500.jpg",
+    poster: "https://wsrv.nl/?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BNTc0YmQxMjEtODI5MC00NjFiLTlkMWUtOGQ5NjFmYWUyZGZhXkEyXkFqcGc%40._V1_SX500.jpg&output=webp&q=65&w=500&n=-1",
     chromeTint: "#261f18",
   },
 ];
@@ -81,7 +81,7 @@ const FEATURED_SERIES_SEED: FeaturedTitle[] = [
     type: "series",
     rating: "9.5",
     overview: "A chemistry teacher diagnosed with inoperable lung cancer turns to manufacturing and selling methamphetamine with a former student.",
-    poster: "https://m.media-amazon.com/images/M/MV5BMzU5ZGYzNmQtMTdhYy00OGRiLTg0NmQtYjVjNzliZTg1ZGE4XkEyXkFqcGc@._V1_SX500.jpg",
+    poster: "https://wsrv.nl/?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BMzU5ZGYzNmQtMTdhYy00OGRiLTg0NmQtYjVjNzliZTg1ZGE4XkEyXkFqcGc%40._V1_SX500.jpg&output=webp&q=65&w=500&n=-1",
     chromeTint: "#141b15",
   },
   {
@@ -91,7 +91,7 @@ const FEATURED_SERIES_SEED: FeaturedTitle[] = [
     type: "series",
     rating: "8.7",
     overview: "In 1980s Indiana, a group of young friends witness supernatural forces and secret government exploits.",
-    poster: "https://m.media-amazon.com/images/M/MV5BMjE2N2MyMzEtNmU5NS00OTI0LTlkNTMtMWM1YWYyNmU4NmY0XkEyXkFqcGc@._V1_SX500.jpg",
+    poster: "https://wsrv.nl/?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BMjE2N2MyMzEtNmU5NS00OTI0LTlkNTMtMWM1YWYyNmU4NmY0XkEyXkFqcGc%40._V1_SX500.jpg&output=webp&q=65&w=500&n=-1",
     chromeTint: "#1d1316",
   },
   {
@@ -101,7 +101,7 @@ const FEATURED_SERIES_SEED: FeaturedTitle[] = [
     type: "series",
     rating: "9.2",
     overview: "Nine noble families fight for control over the lands of Westeros, while an ancient enemy returns after being dormant for millennia.",
-    poster: "https://m.media-amazon.com/images/M/MV5BMTNhMDJmNmYtNDQ5OS00ODdlLWE0ZDAtZTgyYTIwNDY3OTU3XkEyXkFqcGc@._V1_SX500.jpg",
+    poster: "https://wsrv.nl/?url=https%3A%2F%2Fm.media-amazon.com%2Fimages%2FM%2FMV5BMTNhMDJmNmYtNDQ5OS00ODdlLWE0ZDAtZTgyYTIwNDY3OTU3XkEyXkFqcGc%40._V1_SX500.jpg&output=webp&q=65&w=500&n=-1",
     chromeTint: "#18181b",
   },
 ];
@@ -235,13 +235,15 @@ export default function FeaturedHero({ mode = "all" }: { mode?: "all" | "movie" 
       <section className="relative w-full min-h-[82vh] lg:min-h-[88vh] flex items-end overflow-hidden bg-[#09090b]">
         {/* Full-Bleed Backdrop Artwork */}
         {heroArt && (
-          <div key={current.id} className="absolute inset-0 z-0 animate-[fadeIn_400ms_ease]">
+          <div key={current.id} className="absolute inset-0 z-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={heroArt}
               alt=""
+              width={780}
+              height={439}
               fetchPriority="high"
-              className="w-full h-full object-cover object-center brightness-110 contrast-[1.04] saturate-[1.08] transition-transform duration-700"
+              className="w-full h-full object-cover object-center brightness-110 contrast-[1.04] saturate-[1.08]"
             />
             {/* Light Edge Vignettes (keeps dynamic-island navbar & text legible while keeping artwork bright) */}
             <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/45 to-transparent" />
@@ -261,7 +263,9 @@ export default function FeaturedHero({ mode = "all" }: { mode?: "all" | "movie" 
                   <img
                     src={current.logo}
                     alt={current.title}
-                    className="max-h-14 sm:max-h-20 lg:max-h-24 w-auto object-contain drop-shadow-[0_6px_24px_rgba(0,0,0,0.9)]"
+                    width={240}
+                    height={96}
+                    className="max-h-14 sm:max-h-20 lg:max-h-24 w-auto h-auto object-contain drop-shadow-[0_6px_24px_rgba(0,0,0,0.9)]"
                   />
                 </div>
               ) : (
@@ -329,7 +333,7 @@ export default function FeaturedHero({ mode = "all" }: { mode?: "all" | "movie" 
               {/* Top 10 & Quality Badges */}
               <div className="flex items-center gap-2 shrink-0">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-md border border-white/10 text-xs font-semibold text-white whitespace-nowrap">
-                  <span className="px-1.5 py-0.5 rounded bg-[var(--accent)] text-white text-[10px] font-black leading-none tracking-tight">
+                  <span className="px-1.5 py-0.5 rounded bg-[#c92a1e] text-white text-[10px] font-black leading-none tracking-tight">
                     TOP 10
                   </span>
                   <span>#{activeIdx + 1} Featured</span>
@@ -340,16 +344,16 @@ export default function FeaturedHero({ mode = "all" }: { mode?: "all" | "movie" 
               </div>
 
               {/* Minimal Slide Selector */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={prevSlide}
                   aria-label="Previous featured title"
-                  className="w-8 h-8 rounded-full bg-black/55 border border-white/15 hover:border-white/40 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer fx-press"
+                  className="w-10 h-10 rounded-full bg-black/55 border border-white/15 hover:border-white/40 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer fx-press"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <div className="flex items-center gap-1.5" role="tablist" aria-label="Select featured title">
+                <div className="flex items-center" role="tablist" aria-label="Select featured title">
                   {items.map((item, idx) => (
                     <button
                       key={item.id}
@@ -358,19 +362,23 @@ export default function FeaturedHero({ mode = "all" }: { mode?: "all" | "movie" 
                       aria-selected={idx === activeIdx}
                       aria-label={item.title}
                       onClick={() => setActiveIdx(idx)}
-                      className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                        idx === activeIdx
-                          ? "w-6 bg-white"
-                          : "w-1.5 bg-white/35 hover:bg-white/65"
-                      }`}
-                    />
+                      className="min-w-[28px] min-h-[28px] flex items-center justify-center cursor-pointer"
+                    >
+                      <span
+                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                          idx === activeIdx
+                            ? "w-6 bg-white"
+                            : "w-1.5 bg-white/45 hover:bg-white/75"
+                        }`}
+                      />
+                    </button>
                   ))}
                 </div>
                 <button
                   type="button"
                   onClick={nextSlide}
                   aria-label="Next featured title"
-                  className="w-8 h-8 rounded-full bg-black/55 border border-white/15 hover:border-white/40 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer fx-press"
+                  className="w-10 h-10 rounded-full bg-black/55 border border-white/15 hover:border-white/40 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer fx-press"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>

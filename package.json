@@ -43,11 +43,9 @@
     "typescript": "^5"
   },
   "browserslist": [
-    "last 2 versions",
-    "not dead",
-    "Chrome >= 100",
-    "Safari >= 15",
-    "Firefox >= 100",
-    "Edge >= 100"
+    "Chrome >= 111",
+    "Safari >= 16.4",
+    "Firefox >= 111",
+    "Edge >= 111"
   ]
 }

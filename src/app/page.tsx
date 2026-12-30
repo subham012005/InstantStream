@@ -396,7 +396,7 @@ export default function Home() {
               href="https://t.me/fluxplays"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center px-5 py-2.5 min-h-[44px] rounded-xl bg-[#2AABEE] hover:bg-[#229ED9] text-white text-xs sm:text-sm font-semibold transition-colors shrink-0"
+              className="inline-flex items-center justify-center px-5 py-2.5 min-h-[44px] rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs sm:text-sm font-semibold transition-colors shrink-0"
             >
               Join Telegram
             </a>

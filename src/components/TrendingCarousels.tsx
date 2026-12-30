@@ -256,7 +256,9 @@ function LandscapeCard({ item }: { item: MediaCardItem }) {
               <img
                 src={item.logo}
                 alt={item.title}
-                className="max-h-10 max-w-[180px] object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] mb-1"
+                width={180}
+                height={40}
+                className="max-h-10 max-w-[180px] w-auto h-auto object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] mb-1"
                 loading="lazy"
               />
             ) : (
@@ -332,15 +334,16 @@ function HorizontalRow({
       <div className="mb-3.5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 min-w-0">
           {icon}
-          <h3 className="font-[family-name:var(--font-sora)] font-bold text-lg md:text-xl text-[var(--text-primary)] tracking-tight truncate">
+          <h2 className="font-[family-name:var(--font-sora)] font-bold text-lg md:text-xl text-[var(--text-primary)] tracking-tight truncate">
             {title}
-          </h3>
+          </h2>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {viewMoreHref && (
             <Link
               href={viewMoreHref}
               prefetch={false}
+              aria-label={`View more ${title}`}
               className="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors mr-1"
             >
               View more →

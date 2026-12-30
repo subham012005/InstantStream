@@ -25,11 +25,20 @@ const nextConfig: NextConfig = {
               ],
             },
             {
-              source: "/:path*\\.(svg|ico|webp|avif|woff2)",
+              source: "/logos/:path*",
               headers: [
                 {
                   key: "Cache-Control",
-                  value: "public, max-age=86400, stale-while-revalidate=604800",
+                  value: "public, max-age=31536000, immutable",
+                },
+              ],
+            },
+            {
+              source: "/:all*(svg|ico|webp|avif|woff2|png|jpg)",
+              headers: [
+                {
+                  key: "Cache-Control",
+                  value: "public, max-age=604800, stale-while-revalidate=2592000",
                 },
               ],
             },

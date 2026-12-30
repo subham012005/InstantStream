@@ -5,10 +5,10 @@ import Script from "next/script";
 export default function ThirdPartyLoader() {
   return (
     <>
-      {/* Google Tag Manager - Loads GTM Script */}
+      {/* Google Tag Manager - Deferred until idle/load */}
       <Script
         id="gtm-init"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         dangerouslySetInnerHTML={{
           __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -18,14 +18,14 @@ export default function ThirdPartyLoader() {
         }}
       />
 
-      {/* Google Analytics - Direct GA4 Loading */}
+      {/* Google Analytics - Deferred until idle/load */}
       <Script
         src="https://www.googletagmanager.com/gtag/js?id=G-H7J24Y6QDM"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
       />
       <Script
         id="ga-config"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         dangerouslySetInnerHTML={{
           __html: `
             window.dataLayer = window.dataLayer || [];
@@ -36,10 +36,10 @@ export default function ThirdPartyLoader() {
         }}
       />
 
-      {/* Microsoft Clarity - Direct Loading */}
+      {/* Microsoft Clarity - Deferred until idle/load */}
       <Script
         id="clarity-init"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         dangerouslySetInnerHTML={{
           __html: `(function(c,l,a,r,i,t,y){
             c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};

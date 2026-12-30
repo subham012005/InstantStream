@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -188,10 +189,12 @@ function NavbarContent() {
               className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[var(--bg-surface)]/75 backdrop-blur-xl border border-[var(--border)]/70 shadow-sm font-[family-name:var(--font-sora)] font-bold text-base sm:text-lg tracking-tight shrink-0 fx-press"
             >
               <span className="w-7 h-7 rounded-full overflow-hidden bg-white border border-white/25 shadow-sm shrink-0 flex items-center justify-center" aria-hidden="true">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src="/fluxplays-dot.jpg"
                   alt=""
+                  width={28}
+                  height={28}
+                  sizes="28px"
                   className="w-full h-full object-cover scale-105"
                 />
               </span>

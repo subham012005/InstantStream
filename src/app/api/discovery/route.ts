@@ -6,23 +6,24 @@ const BELOW_FOLD_URL = "https://ghostflix.cx/api/home/below-fold";
 
 export const revalidate = 1800;
 
-function toWsrv(tmdbUrl: string): string {
-  return `https://wsrv.nl/?url=${encodeURIComponent(tmdbUrl)}&output=webp&q=65&n=-1`;
+function toWsrv(tmdbUrl: string, width?: number, quality = 60): string {
+  const wParam = width ? `&w=${width}` : "";
+  return `https://wsrv.nl/?url=${encodeURIComponent(tmdbUrl)}&output=webp&q=${quality}${wParam}&n=-1`;
 }
 
 function toPoster(path?: string | null): string {
   if (!path) return "";
-  return toWsrv(`https://image.tmdb.org/t/p/w342${path}`);
+  return toWsrv(`https://image.tmdb.org/t/p/w342${path}`, 260, 60);
 }
 
 function toBackdrop(path?: string | null): string {
   if (!path) return "";
-  return toWsrv(`https://image.tmdb.org/t/p/w780${path}`);
+  return toWsrv(`https://image.tmdb.org/t/p/w780${path}`, 780, 60);
 }
 
 function toLogo(path?: string | null): string | undefined {
   if (!path) return undefined;
-  return toWsrv(`https://image.tmdb.org/t/p/w342${path}`);
+  return toWsrv(`https://image.tmdb.org/t/p/w342${path}`, 220, 65);
 }
 
 function mapFluxHref(rawHref?: string, fallbackTitle?: string, media?: string): string {

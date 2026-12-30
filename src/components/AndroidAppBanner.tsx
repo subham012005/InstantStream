@@ -74,7 +74,7 @@ export default function AndroidAppBanner() {
           <a
             href="https://expo.dev/artifacts/eas/UhnSlNFkjj9OW06atxVVicaWRiXhl-uccUp1t4Db3cg.apk"
             download="FluxPlays.apk"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold transition-colors fx-press"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full bg-[#c92a1e] hover:bg-[#b32419] text-white text-xs font-semibold transition-colors fx-press"
           >
             <Download className="w-4 h-4" />
             <span>Download APK</span>
