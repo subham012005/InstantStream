@@ -39,7 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/tools/iptv-playlist-validator`, lastModified: new Date("2026-07-13"), changeFrequency: "monthly", priority: 0.85 },
     { url: `${baseUrl}/tools/hls-latency-tester`, lastModified: new Date("2026-07-13"), changeFrequency: "monthly", priority: 0.85 },
     { url: `${baseUrl}/tools/imdb-tmdb-converter`, lastModified: new Date("2026-06-16"), changeFrequency: "monthly", priority: 0.85 },
-    { url: `${baseUrl}/blog`, lastModified: new Date("2026-05-27"), changeFrequency: "weekly", priority: 0.85 },
+    { url: `${baseUrl}/blog`, lastModified: new Date("2026-12-30"), changeFrequency: "weekly", priority: 0.85 },
     { url: `${baseUrl}/guides`, lastModified: new Date("2026-05-27"), changeFrequency: "weekly", priority: 0.85 },
     { url: `${baseUrl}/community-sites`, lastModified: new Date("2026-05-27"), changeFrequency: "monthly", priority: 0.75 },
     { url: `${baseUrl}/about`, lastModified: new Date("2026-07-09"), changeFrequency: "monthly", priority: 0.6 },
@@ -57,7 +57,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const blogPages: MetadataRoute.Sitemap = allArticles.map((article) => {
     // Verified article update dates
     const articleDate =
-      article.slug === "how-to-play-and-watch-movies-for-free-online"
+      article.slug === "pantyfix-streaming-alternative-watch-movies-free"
+        ? new Date("2026-12-30")
+        : article.slug === "how-to-play-and-watch-movies-for-free-online"
         ? new Date("2026-12-29")
         : article.slug === "does-netflix-use-nextjs"
         ? new Date("2026-07-13")

@@ -60,6 +60,7 @@ export const metadata: Metadata = {
     "progressive video stream player",
     // Brand
     "fluxplays", "fluxplays.live",
+    "pantyfix", "pantyfix alternative", "pantyfix movies", "pantyfix streaming",
 
     // Casual audience (HIGH PRIORITY — missing right now)
     "watch movies online free", "stream movies browser",
